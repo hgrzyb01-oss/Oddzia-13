@@ -643,7 +643,10 @@
           this.muted = false;
           this.ambientStarted = false;
           this.ambientGain = null;
-        }
+        this.whispers = new Audio('./szepty.mp3');
+this.whispers.loop = true;
+this.whispers.volume = 0.35;
+
 
         init() {
           if (!this.ctx) {
