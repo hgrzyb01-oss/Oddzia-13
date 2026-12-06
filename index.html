@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Oddział 13: Ucieczka z Cienia</title>
+  <title>Oddział 13: Dar Jasnowidza</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#090a0f">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     body {
-      background: #07080c;
+      background: #06070b;
       color: #e2e8f0;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       overflow: hidden;
@@ -21,7 +21,7 @@
     canvas {
       display: block;
       background: #0b0d14;
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+      box-shadow: 0 0 45px rgba(0, 0, 0, 0.95);
       max-width: 100%;
       max-height: 100%;
     }
@@ -35,21 +35,21 @@
       align-items: center;
       pointer-events: none;
       z-index: 10;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
     }
     .hud-group {
       display: flex;
       gap: 12px;
       align-items: center;
-      background: rgba(10, 12, 18, 0.82);
+      background: rgba(10, 12, 18, 0.85);
       padding: 8px 14px;
       border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.22);
+      border: 1px solid rgba(148, 163, 184, 0.25);
       pointer-events: auto;
     }
     .bar {
-      width: 90px;
+      width: 85px;
       height: 10px;
       background: #1e293b;
       border-radius: 6px;
@@ -60,7 +60,7 @@
     }
     .bar-fill { height: 100%; transition: width 0.15s; }
     #hp-fill { background: #dc2626; width: 100%; }
-    #oil-fill { background: #f59e0b; width: 100%; }
+    #vision-fill { background: #38bdf8; width: 100%; }
     button.hud-btn {
       background: #1e293b;
       color: #f8fafc;
@@ -74,40 +74,61 @@
     #overlay {
       position: fixed;
       inset: 0;
-      background: rgba(5, 6, 10, 0.92);
+      background: rgba(5, 6, 10, 0.94);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 24px;
+      padding: 20px;
       z-index: 20;
     }
     #overlay h1 {
-      font-size: 32px;
+      font-size: 30px;
       color: #ef4444;
       letter-spacing: 2px;
       text-transform: uppercase;
       margin-bottom: 12px;
-      text-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+      text-shadow: 0 0 22px rgba(239, 68, 68, 0.6);
     }
-    #overlay p {
-      max-width: 560px;
-      color: #cbd5e1;
-      line-height: 1.55;
-      margin-bottom: 22px;
+    #overlay p.story {
+      max-width: 600px;
+      color: #e2e8f0;
+      line-height: 1.5;
+      margin-bottom: 18px;
       font-size: 15px;
     }
-    #start-btn, #btn-retry {
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(140px, 240px));
+      gap: 10px;
+      margin-bottom: 22px;
+      text-align: left;
+    }
+    .ctrl-card {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .ctrl-card strong {
+      display: block;
+      color: #fbbf24;
+      margin-bottom: 3px;
+      font-size: 13px;
+    }
+    #start-btn {
       background: #b91c1c;
       color: #fff;
       border: none;
-      padding: 14px 32px;
+      padding: 14px 34px;
       font-size: 17px;
       font-weight: 700;
       border-radius: 8px;
       cursor: pointer;
-      box-shadow: 0 0 25px rgba(185, 28, 28, 0.6);
+      box-shadow: 0 0 25px rgba(185, 28, 28, 0.65);
     }
     #touch-controls {
       position: fixed;
@@ -119,15 +140,15 @@
       pointer-events: none;
       z-index: 15;
     }
-    .touch-pad { display: flex; gap: 12px; pointer-events: auto; }
+    .touch-pad { display: flex; gap: 10px; pointer-events: auto; }
     .t-btn {
-      width: 58px;
-      height: 58px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
-      background: rgba(30, 41, 59, 0.65);
-      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.7);
+      border: 2px solid rgba(148, 163, 184, 0.4);
       color: #f8fafc;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 700;
       display: flex;
       justify-content: center;
@@ -144,7 +165,7 @@
   <div id="hud">
     <div class="hud-group">
       <span>❤️ <div class="bar"><div id="hp-fill" class="bar-fill"></div></div></span>
-      <span>🪔 <div class="bar"><div id="oil-fill" class="bar-fill"></div></div></span>
+      <span>👁️ <div class="bar"><div id="vision-fill" class="bar-fill"></div></div></span>
       <span>🔑 <span id="keys-txt">0/3</span></span>
       <span>🏥 Oddział <span id="lvl-txt">1</span>/3</span>
     </div>
@@ -154,13 +175,29 @@
   </div>
 
   <div id="overlay">
-    <h1 id="ov-title">Oddział 13: Ucieczka z Cienia</h1>
-    <p id="ov-desc">
-      Obudziłeś się w zamkniętym skrzydle szpitala psychiatrycznego. Zbierz <strong>3 klucze</strong> na każdym piętrze, uzupełniaj oliwę w lampie i uciekaj przed demonami oraz <strong>Magiem Xanaxarem</strong> rzucającym zatrute tabletki.<br><br>
-      Sterowanie: <strong>A / D</strong> lub strzałki (ruch), <strong>W / Spacja</strong> (skok / podwójny skok), <strong>E / Shift</strong> (Błysk Lampy niszczący tabletki i ogłuszający wrogów).
+    <h1 id="ov-title">Oddział 13: Dar Jasnowidza</h1>
+    <p class="story" id="ov-desc">
+      Budzisz się jako <strong>Jasnowidz</strong> w opuszczonym szpitalu psychiatrycznym opanowanym przez <strong>rogatych diabłów</strong> oraz <strong>ludzi w białych kitlach</strong>, którzy chcą Cię zabić wielkimi strzykawkami! Na szczęście znalazłeś potężną <strong>Magiczną Miotłę</strong>. Rozgrom wrogów i pokonaj <strong>Maga Xanaxara</strong>, zanim odbierze Ci dar!
     </p>
-    <button id="start-btn">Wejdź do korytarza</button>
-    <button id="btn-retry" class="btn-primary" style="display:none;">Spróbuj ponownie</button>
+    <div class="controls-grid" id="ctrl-grid">
+      <div class="ctrl-card">
+        <strong>🏃 Bieg i Skok x2</strong>
+        A / D + Spacja / W
+      </div>
+      <div class="ctrl-card">
+        <strong>🧹 Magiczna Miotła (F / Klik)</strong>
+        Zmiata diabły, białe kitle i strzykawki!
+      </div>
+      <div class="ctrl-card">
+        <strong>👁️ Dar Jasnowidza (E)</strong>
+        Odsłania ukryte mosty i duchy.
+      </div>
+      <div class="ctrl-card">
+        <strong>💉 Unikaj Strzykawek</strong>
+        Białe kitle polują z zastrzykami!
+      </div>
+    </div>
+    <button id="start-btn">Chwyć Miotłę i Walcz</button>
   </div>
 
   <canvas id="game" width="960" height="540"></canvas>
@@ -171,8 +208,9 @@
       <div class="t-btn" id="btn-right">▶</div>
     </div>
     <div class="touch-pad">
-      <div class="t-btn" id="btn-flash">⚡</div>
-      <div class="t-btn" id="btn-jump">▲</div>
+      <div class="t-btn" id="btn-vision" title="Dar Jasnowidza">👁️</div>
+      <div class="t-btn" id="btn-broom" title="Magiczna Miotła">🧹</div>
+      <div class="t-btn" id="btn-jump" title="Skok">▲</div>
     </div>
   </div>
 
@@ -220,12 +258,12 @@
           this.ambientGain = this.ctx.createGain();
 
           osc.type = 'sawtooth';
-          osc.frequency.value = 60;
+          osc.frequency.value = 58;
 
           filter.type = 'lowpass';
-          filter.frequency.value = 200;
+          filter.frequency.value = 195;
 
-          this.ambientGain.gain.value = this.muted ? 0 : 0.035;
+          this.ambientGain.gain.value = this.muted ? 0 : 0.03;
 
           osc.connect(filter);
           filter.connect(this.ambientGain);
@@ -236,28 +274,22 @@
         setMuted(mute) {
           this.muted = Boolean(mute);
           if (this.ambientGain && this.ctx) {
-            this.ambientGain.gain.setTargetAtTime(this.muted ? 0 : 0.035, this.ctx.currentTime, 0.08);
+            this.ambientGain.gain.setTargetAtTime(this.muted ? 0 : 0.03, this.ctx.currentTime, 0.08);
           }
           if (this.whispers) {
-            if (this.muted) {
-              this.whispers.pause();
-            } else {
-              this.whispers.play().catch(() => {});
-            }
+            if (this.muted) this.whispers.pause();
+            else this.whispers.play().catch(() => {});
           }
         }
 
         updateDanger(dangerLevel) {
           const clamped = Math.max(0, Math.min(1, dangerLevel));
           if (!this.muted && this.whispers) {
-            this.whispers.volume = 0.24 + clamped * 0.52;
-          }
-          if (!this.muted && this.ambientGain && this.ctx) {
-            this.ambientGain.gain.setTargetAtTime(0.03 + clamped * 0.06, this.ctx.currentTime, 0.12);
+            this.whispers.volume = 0.25 + clamped * 0.5;
           }
         }
 
-        playTone(freq, type = 'sine', duration = 0.15, vol = 0.12) {
+        playTone(freq, type = 'sine', duration = 0.16, vol = 0.13) {
           if (this.muted || !this.ctx) return;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
@@ -281,122 +313,115 @@
       let currentLevel = 0;
       let cameraX = 0;
       let poisonTimer = 0;
-      let flashCooldown = 0;
-      let flashAnim = 0;
 
       const player = {
-        x: 80, y: 360, w: 28, h: 46,
+        x: 80, y: 360, w: 30, h: 48,
         vx: 0, vy: 0,
-        speed: 4.3, jumpPower: -11.5,
+        speed: 4.5, jumpPower: -11.8,
         grounded: false, jumps: 0,
-        hp: 100, oil: 100, keysCollected: 0,
-        facing: 1, invuln: 0
+        hp: 100, visionEnergy: 100,
+        visionActive: false, visionTimer: 0,
+        broomTimer: 0, broomCooldown: 0,
+        keysCollected: 0, facing: 1, invuln: 0
       };
 
       const levels = [
         {
-          width: 2400,
+          width: 2500,
           platforms: [
-            { x: 0, y: 470, w: 2400, h: 70 },
+            { x: 0, y: 470, w: 820, h: 70 },
+            // Przepaść z ukrytym mostem Jasnowidza
+            { x: 840, y: 470, w: 220, h: 16, hidden: true },
+            { x: 1080, y: 470, w: 1420, h: 70 },
             { x: 260, y: 370, w: 160, h: 18 },
-            { x: 500, y: 290, w: 170, h: 18 },
-            { x: 760, y: 360, w: 180, h: 18 },
-            { x: 1040, y: 270, w: 180, h: 18 },
-            { x: 1340, y: 350, w: 190, h: 18 },
-            { x: 1640, y: 260, w: 180, h: 18 },
-            { x: 1920, y: 350, w: 180, h: 18 }
+            { x: 520, y: 290, w: 170, h: 18 },
+            { x: 1180, y: 360, w: 180, h: 18 },
+            { x: 1480, y: 270, w: 180, h: 18 },
+            { x: 1820, y: 350, w: 190, h: 18 }
           ],
           keyItems: [
-            { x: 560, y: 250, taken: false },
-            { x: 1110, y: 230, taken: false },
-            { x: 1710, y: 220, taken: false }
-          ],
-          oils: [
-            { x: 330, y: 335, taken: false },
-            { x: 1410, y: 315, taken: false }
+            { x: 580, y: 250, taken: false },
+            { x: 1550, y: 230, taken: false },
+            { x: 2150, y: 420, taken: false }
           ],
           enemies: [
-            { type: 'demon', x: 640, y: 422, w: 32, h: 48, minX: 480, maxX: 860, vx: 1.8, stun: 0 },
-            { type: 'xanaxar', x: 1520, y: 400, w: 36, h: 64, minX: 1350, maxX: 1750, vx: 1.2, stun: 0, throwTimer: 90 }
+            { type: 'devil', x: 560, y: 420, w: 34, h: 50, minX: 400, maxX: 760, vx: 2.2, hp: 2, maxHp: 2, hitFlash: 0 },
+            { type: 'orderly', x: 1380, y: 420, w: 32, h: 50, minX: 1160, maxX: 1650, vx: 1.5, hp: 2, maxHp: 2, throwTimer: 85, hitFlash: 0 },
+            { type: 'ghost', x: 1920, y: 290, w: 34, h: 46, minX: 1780, maxX: 2100, vx: 1.8, hp: 1, maxHp: 1, hidden: true, hitFlash: 0 }
           ],
-          doorX: 2280
+          doorX: 2380
         },
         {
-          width: 2700,
+          width: 2800,
           platforms: [
-            { x: 0, y: 470, w: 2700, h: 70 },
-            { x: 240, y: 365, w: 150, h: 18 },
-            { x: 470, y: 275, w: 150, h: 18 },
-            { x: 720, y: 210, w: 160, h: 18 },
-            { x: 980, y: 330, w: 180, h: 18 },
-            { x: 1270, y: 250, w: 170, h: 18 },
-            { x: 1560, y: 350, w: 170, h: 18 },
-            { x: 1840, y: 250, w: 180, h: 18 },
-            { x: 2130, y: 330, w: 180, h: 18 }
+            { x: 0, y: 470, w: 920, h: 70 },
+            { x: 940, y: 440, w: 230, h: 16, hidden: true },
+            { x: 1190, y: 470, w: 720, h: 70 },
+            { x: 1930, y: 410, w: 220, h: 16, hidden: true },
+            { x: 2170, y: 470, w: 630, h: 70 },
+            { x: 300, y: 360, w: 160, h: 18 },
+            { x: 580, y: 270, w: 170, h: 18 },
+            { x: 1320, y: 350, w: 180, h: 18 },
+            { x: 1620, y: 260, w: 180, h: 18 },
+            { x: 2320, y: 340, w: 180, h: 18 }
           ],
           keyItems: [
-            { x: 780, y: 170, taken: false },
-            { x: 1340, y: 210, taken: false },
-            { x: 1910, y: 210, taken: false }
-          ],
-          oils: [
-            { x: 520, y: 240, taken: false },
-            { x: 1620, y: 315, taken: false }
+            { x: 640, y: 230, taken: false },
+            { x: 1690, y: 220, taken: false },
+            { x: 2390, y: 300, taken: false }
           ],
           enemies: [
-            { type: 'demon', x: 620, y: 422, w: 32, h: 48, minX: 450, maxX: 880, vx: 2.3, stun: 0 },
-            { type: 'xanaxar', x: 1180, y: 400, w: 36, h: 64, minX: 1000, maxX: 1450, vx: 1.4, stun: 0, throwTimer: 75 },
-            { type: 'xanaxar', x: 2050, y: 400, w: 36, h: 64, minX: 1850, maxX: 2300, vx: 1.5, stun: 0, throwTimer: 65 }
+            { type: 'devil', x: 650, y: 420, w: 34, h: 50, minX: 460, maxX: 860, vx: 2.6, hp: 2, maxHp: 2, hitFlash: 0 },
+            { type: 'orderly', x: 1450, y: 420, w: 32, h: 50, minX: 1240, maxX: 1820, vx: 1.7, hp: 2, maxHp: 2, throwTimer: 75, hitFlash: 0 },
+            { type: 'ghost', x: 1580, y: 210, w: 34, h: 46, minX: 1420, maxX: 1800, vx: 2.1, hp: 1, maxHp: 1, hidden: true, hitFlash: 0 },
+            { type: 'orderly', x: 2450, y: 420, w: 32, h: 50, minX: 2220, maxX: 2620, vx: 1.8, hp: 2, maxHp: 2, throwTimer: 70, hitFlash: 0 }
           ],
-          doorX: 2560
+          doorX: 2680
         },
         {
-          width: 3000,
+          width: 3100,
           platforms: [
-            { x: 0, y: 470, w: 3000, h: 70 },
-            { x: 220, y: 360, w: 150, h: 18 },
-            { x: 450, y: 270, w: 150, h: 18 },
-            { x: 700, y: 350, w: 160, h: 18 },
-            { x: 960, y: 250, w: 160, h: 18 },
-            { x: 1230, y: 190, w: 170, h: 18 },
-            { x: 1520, y: 310, w: 180, h: 18 },
-            { x: 1820, y: 230, w: 170, h: 18 },
-            { x: 2120, y: 330, w: 180, h: 18 },
-            { x: 2420, y: 240, w: 180, h: 18 }
+            { x: 0, y: 470, w: 950, h: 70 },
+            { x: 970, y: 430, w: 240, h: 16, hidden: true },
+            { x: 1230, y: 470, w: 1870, h: 70 },
+            { x: 280, y: 360, w: 160, h: 18 },
+            { x: 560, y: 270, w: 170, h: 18 },
+            { x: 1380, y: 350, w: 190, h: 18 },
+            { x: 1700, y: 260, w: 190, h: 18 },
+            { x: 2150, y: 340, w: 200, h: 18 },
+            { x: 2480, y: 260, w: 200, h: 18 }
           ],
           keyItems: [
-            { x: 1295, y: 150, taken: false },
-            { x: 1890, y: 190, taken: false },
-            { x: 2490, y: 200, taken: false }
-          ],
-          oils: [
-            { x: 495, y: 235, taken: false },
-            { x: 1580, y: 275, taken: false },
-            { x: 2190, y: 295, taken: false }
+            { x: 620, y: 230, taken: false },
+            { x: 1770, y: 220, taken: false },
+            { x: 2560, y: 220, taken: false }
           ],
           enemies: [
-            { type: 'demon', x: 580, y: 422, w: 32, h: 48, minX: 400, maxX: 850, vx: 2.6, stun: 0 },
-            { type: 'xanaxar', x: 1120, y: 400, w: 36, h: 64, minX: 950, maxX: 1420, vx: 1.6, stun: 0, throwTimer: 60 },
-            { type: 'demon', x: 1750, y: 422, w: 32, h: 48, minX: 1550, maxX: 2050, vx: 2.8, stun: 0 },
-            { type: 'xanaxar', x: 2380, y: 400, w: 36, h: 64, minX: 2150, maxX: 2650, vx: 1.7, stun: 0, throwTimer: 55 }
+            { type: 'devil', x: 620, y: 420, w: 34, h: 50, minX: 420, maxX: 880, vx: 2.8, hp: 2, maxHp: 2, hitFlash: 0 },
+            { type: 'orderly', x: 1520, y: 420, w: 32, h: 50, minX: 1300, maxX: 1850, vx: 1.9, hp: 2, maxHp: 2, throwTimer: 65, hitFlash: 0 },
+            { type: 'ghost', x: 1960, y: 290, w: 34, h: 46, minX: 1800, maxX: 2150, vx: 2.2, hp: 1, maxHp: 1, hidden: true, hitFlash: 0 },
+            // FINAŁOWY BOSS: MAG XANAXAR
+            { type: 'xanaxar', x: 2680, y: 396, w: 44, h: 74, minX: 2250, maxX: 2920, vx: 2.0, hp: 8, maxHp: 8, throwTimer: 55, hitFlash: 0 }
           ],
-          doorX: 2860
+          doorX: 2980
         }
       ];
 
       let state = null;
-      let pills = [];
+      let projectiles = [];
 
       function loadLevel(idx) {
         currentLevel = idx;
         state = JSON.parse(JSON.stringify(levels[idx]));
-        pills = [];
+        projectiles = [];
         player.x = 80;
-        player.y = 380;
+        player.y = 370;
         player.vx = 0;
         player.vy = 0;
         player.keysCollected = 0;
-        player.oil = Math.max(player.oil, 65);
+        player.visionEnergy = 100;
+        player.visionActive = false;
+        player.visionTimer = 0;
         poisonTimer = 0;
         cameraX = 0;
         updateHUD();
@@ -404,41 +429,77 @@
 
       function updateHUD() {
         document.getElementById('hp-fill').style.width = Math.max(0, player.hp) + '%';
-        document.getElementById('oil-fill').style.width = Math.max(0, player.oil) + '%';
+        document.getElementById('vision-fill').style.width = Math.max(0, player.visionEnergy) + '%';
         document.getElementById('keys-txt').textContent = `${player.keysCollected}/3`;
         document.getElementById('lvl-txt').textContent = `${currentLevel + 1}`;
       }
 
-      function triggerFlash() {
-        if (flashCooldown > 0 || player.oil < 12) return;
-        player.oil -= 12;
-        flashCooldown = 90;
-        flashAnim = 18;
-        audio.playTone(680, 'sawtooth', 0.25, 0.16);
+      // ZAMACH MAGICZNĄ MIOTŁĄ (F lub Kliknięcie)
+      function swingBroom() {
+        if (!running || player.broomCooldown > 0) return;
+        player.broomTimer = 14;
+        player.broomCooldown = 22;
+        audio.playTone(440, 'sawtooth', 0.14, 0.14);
 
-        pills = pills.filter(p => Math.hypot(p.x - player.x, p.y - player.y) > 230);
-        state.enemies.forEach(en => {
-          if (Math.hypot(en.x - player.x, en.y - player.y) < 230) {
-            en.stun = 180;
+        const reach = 76;
+        const hitBox = {
+          x: player.facing === 1 ? player.x + player.w - 6 : player.x - reach + 6,
+          y: player.y - 8,
+          w: reach,
+          h: player.h + 16
+        };
+
+        // Zmiatanie lecących strzykawek i tabletek
+        projectiles.forEach(pr => {
+          if (rectsOverlap(hitBox, { x: pr.x - 10, y: pr.y - 6, w: 20, h: 12 })) {
+            pr.life = 0;
+            audio.playTone(760, 'triangle', 0.1, 0.12);
           }
         });
+
+        // Uderzenie we wrogów (diabły, białe kitle, duchy, Mag Xanaxar)
+        state.enemies.forEach(en => {
+          if (en.hp <= 0) return;
+          if (en.hidden && !player.visionActive) return; // Duchy wrażliwe po odkryciu Darem Jasnowidza
+          if (rectsOverlap(hitBox, en)) {
+            en.hp -= 1;
+            en.hitFlash = 10;
+            en.x += player.facing * 26;
+            audio.playTone(190, 'square', 0.16, 0.16);
+          }
+        });
+        state.enemies = state.enemies.filter(en => en.hp > 0);
+      }
+
+      // DAR JASNOWIDZA (E)
+      function activateVision() {
+        if (!running || player.visionEnergy < 20 || player.visionActive) return;
+        player.visionActive = true;
+        player.visionTimer = 260; // ok. 4.3 sekundy wizji
+        audio.playTone(620, 'sine', 0.3, 0.14);
       }
 
       function jump() {
+        if (!running) return;
         if (player.grounded || player.jumps < 2) {
           player.vy = player.jumpPower;
           player.grounded = false;
           player.jumps++;
-          audio.playTone(260, 'triangle', 0.12, 0.08);
+          audio.playTone(280, 'triangle', 0.12, 0.08);
         }
       }
 
       window.addEventListener('keydown', e => {
         keys[e.code] = true;
         if (['ArrowUp', 'KeyW', 'Space'].includes(e.code)) jump();
-        if (['KeyE', 'ShiftLeft', 'ShiftRight'].includes(e.code)) triggerFlash();
+        if (e.code === 'KeyF') swingBroom();
+        if (e.code === 'KeyE') activateVision();
       });
       window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+      canvas.addEventListener('mousedown', () => {
+        if (running) swingBroom();
+      });
 
       const bindTouch = (id, downFn, upFn) => {
         const el = document.getElementById(id);
@@ -448,7 +509,8 @@
       bindTouch('btn-left', () => keys['ArrowLeft'] = true, () => keys['ArrowLeft'] = false);
       bindTouch('btn-right', () => keys['ArrowRight'] = true, () => keys['ArrowRight'] = false);
       bindTouch('btn-jump', () => jump());
-      bindTouch('btn-flash', () => triggerFlash());
+      bindTouch('btn-broom', () => swingBroom());
+      bindTouch('btn-vision', () => activateVision());
 
       document.getElementById('mute-btn').addEventListener('click', () => {
         audio.init();
@@ -464,12 +526,11 @@
         const ov = document.getElementById('overlay');
         document.getElementById('ov-title').textContent = title;
         document.getElementById('ov-desc').innerHTML = desc;
-        const startBtn = document.getElementById('start-btn');
-        startBtn.textContent = btnText;
-        startBtn.style.display = 'inline-block';
-        document.getElementById('btn-retry').style.display = 'none';
+        document.getElementById('ctrl-grid').style.display = 'none';
+        const btn = document.getElementById('start-btn');
+        btn.textContent = btnText;
         ov.style.display = 'flex';
-        startBtn.onclick = () => {
+        btn.onclick = () => {
           audio.init();
           ov.style.display = 'none';
           onStart();
@@ -479,22 +540,21 @@
       function damagePlayer(dmg, isPoison = false) {
         if (player.invuln > 0) return;
         player.hp -= dmg;
-        player.invuln = 60;
+        player.invuln = 55;
         if (isPoison) {
-          poisonTimer = 210;
-          audio.playTone(140, 'sawtooth', 0.35, 0.16);
+          poisonTimer = 180;
+          audio.playTone(130, 'sawtooth', 0.3, 0.16);
         } else {
-          audio.playTone(110, 'square', 0.25, 0.16);
+          audio.playTone(105, 'square', 0.22, 0.16);
         }
         if (player.hp <= 0) {
           running = false;
           showOverlay(
-            'Cień Cię Pochłonął',
-            'Demony lub trucizna Maga Xanaxara odebrały Ci siły. Spróbuj ponownie uciec z Oddziału 13.',
-            'Spróbuj ponownie',
+            'Straciłeś Dar Jasnowidza!',
+            'Rogate diabły, strzykawki białych kitli lub Mag Xanaxar Cię pokonały. Chwyć ponownie Magiczną Miotłę!',
+            'Walcz ponownie',
             () => {
               player.hp = 100;
-              player.oil = 100;
               loadLevel(currentLevel);
               running = true;
             }
@@ -505,17 +565,26 @@
       function update() {
         if (!running) return;
 
-        if (flashCooldown > 0) flashCooldown--;
-        if (flashAnim > 0) flashAnim--;
+        if (player.broomTimer > 0) player.broomTimer--;
+        if (player.broomCooldown > 0) player.broomCooldown--;
         if (player.invuln > 0) player.invuln--;
         if (poisonTimer > 0) {
           poisonTimer--;
-          player.hp -= 0.03;
+          player.hp -= 0.025;
         }
 
-        player.oil = Math.max(0, player.oil - 0.025);
+        // Dar Jasnowidza - zużycie i regeneracja energii wizji
+        if (player.visionActive) {
+          player.visionTimer--;
+          player.visionEnergy = Math.max(0, player.visionEnergy - 0.38);
+          if (player.visionTimer <= 0 || player.visionEnergy <= 0) {
+            player.visionActive = false;
+          }
+        } else {
+          player.visionEnergy = Math.min(100, player.visionEnergy + 0.14);
+        }
 
-        const wobble = poisonTimer > 0 ? Math.sin(Date.now() * 0.015) * 1.1 : 0;
+        const wobble = poisonTimer > 0 ? Math.sin(Date.now() * 0.016) * 1.1 : 0;
         if (keys['ArrowLeft'] || keys['KeyA']) {
           player.vx = -player.speed + wobble;
           player.facing = -1;
@@ -526,14 +595,21 @@
           player.vx = wobble;
         }
 
-        player.vy += 0.55;
+        player.vy += 0.56;
         player.x += player.vx;
         player.y += player.vy;
+
+        // Upadek w przepaść
+        if (player.y > canvas.height + 40) {
+          damagePlayer(100, false);
+          return;
+        }
 
         player.x = Math.max(0, Math.min(state.width - player.w, player.x));
         player.grounded = false;
 
         for (const p of state.platforms) {
+          if (p.hidden && !player.visionActive) continue; // Ukryty most działa tylko z Darem Jasnowidza
           if (
             player.vy >= 0 &&
             player.x + player.w > p.x &&
@@ -548,91 +624,108 @@
           }
         }
 
+        // Klucze
         state.keyItems.forEach(k => {
           if (!k.taken && rectsOverlap(player, { x: k.x, y: k.y, w: 22, h: 22 })) {
             k.taken = true;
             player.keysCollected++;
-            audio.playTone(520, 'sine', 0.2, 0.14);
+            player.hp = Math.min(100, player.hp + 15);
+            audio.playTone(540, 'sine', 0.2, 0.14);
           }
         });
 
-        state.oils.forEach(o => {
-          if (!o.taken && rectsOverlap(player, { x: o.x, y: o.y, w: 22, h: 26 })) {
-            o.taken = true;
-            player.oil = Math.min(100, player.oil + 45);
-            audio.playTone(380, 'triangle', 0.2, 0.12);
-          }
-        });
-
+        // Przeciwnicy: Rogate Diabły, Białe Kitle, Duchy i Mag Xanaxar
         let closestDist = 9999;
         state.enemies.forEach(en => {
+          if (en.hitFlash > 0) en.hitFlash--;
           const dist = Math.hypot(en.x - player.x, en.y - player.y);
           if (dist < closestDist) closestDist = dist;
-
-          if (en.stun > 0) {
-            en.stun--;
-            return;
-          }
 
           en.x += en.vx;
           if (en.x < en.minX || en.x > en.maxX) en.vx *= -1;
 
-          if (en.type === 'xanaxar' && dist < 440) {
+          // Białe Kitle rzucają wielkimi strzykawkami
+          if (en.type === 'orderly' && dist < 460) {
             en.throwTimer--;
             if (en.throwTimer <= 0) {
               en.throwTimer = 95;
               const dir = player.x < en.x ? -1 : 1;
-              pills.push({
+              projectiles.push({
+                kind: 'syringe',
                 x: en.x + en.w / 2,
-                y: en.y + 22,
-                vx: dir * (3.6 + Math.random() * 1.4),
-                vy: -5.5,
-                life: 240
+                y: en.y + 20,
+                vx: dir * 5.2,
+                vy: -0.4,
+                life: 160
               });
-              audio.playTone(310, 'sawtooth', 0.14, 0.09);
+              audio.playTone(360, 'triangle', 0.12, 0.09);
             }
           }
 
-          if (rectsOverlap(player, en)) {
-            damagePlayer(en.type === 'xanaxar' ? 25 : 22, en.type === 'xanaxar');
+          // Mag Xanaxar ciska zatrutymi pociskami
+          if (en.type === 'xanaxar' && dist < 540) {
+            en.throwTimer--;
+            if (en.throwTimer <= 0) {
+              en.throwTimer = 65;
+              const dir = player.x < en.x ? -1 : 1;
+              projectiles.push({
+                kind: 'pill',
+                x: en.x + en.w / 2,
+                y: en.y + 24,
+                vx: dir * (4.4 + Math.random() * 1.6),
+                vy: -4.8,
+                life: 210
+              });
+              audio.playTone(290, 'sawtooth', 0.15, 0.11);
+            }
+          }
+
+          if ((!en.hidden || player.visionActive) && rectsOverlap(player, en)) {
+            damagePlayer(en.type === 'xanaxar' ? 28 : 20, en.type === 'xanaxar');
           }
         });
 
-        pills.forEach(pill => {
-          pill.vy += 0.28;
-          pill.x += pill.vx;
-          pill.y += pill.vy;
-          pill.life--;
-          if (pill.y > 460) {
-            pill.y = 460;
-            pill.vy = -4.2;
+        // Aktualizacja strzykawek i pocisków
+        projectiles.forEach(pr => {
+          if (pr.kind === 'pill') pr.vy += 0.25;
+          pr.x += pr.vx;
+          pr.y += pr.vy;
+          pr.life--;
+          if (pr.kind === 'pill' && pr.y > 460) {
+            pr.y = 460;
+            pr.vy = -4.2;
           }
-          if (rectsOverlap(player, { x: pill.x - 7, y: pill.y - 4, w: 14, h: 8 })) {
-            pill.life = 0;
+          if (rectsOverlap(player, { x: pr.x - 10, y: pr.y - 5, w: 20, h: 10 })) {
+            pr.life = 0;
             damagePlayer(18, true);
           }
         });
-        pills = pills.filter(p => p.life > 0);
+        projectiles = projectiles.filter(p => p.life > 0);
 
-        audio.updateDanger(1 - closestDist / 500);
+        audio.updateDanger(1 - closestDist / 520);
 
-        if (player.keysCollected >= 3 && Math.abs(player.x - state.doorX) < 36) {
-          audio.playTone(620, 'sine', 0.35, 0.16);
-          if (currentLevel + 1 < levels.length) {
-            loadLevel(currentLevel + 1);
+        // Wyjście / Pokonanie Maga Xanaxara na 3. poziomie
+        const bossAlive = state.enemies.some(e => e.type === 'xanaxar');
+        if (player.keysCollected >= 3 && Math.abs(player.x - state.doorX) < 40) {
+          if (currentLevel === 2 && bossAlive) {
+            // Na 3 poziomie trzeba najpierw pokonać Maga Xanaxara
           } else {
-            running = false;
-            showOverlay(
-              'Uciekłeś z Oddziału 13!',
-              'Przetrwałeś koszmar szpitala, uniknąłeś demonów i trucizny Maga Xanaxara. Jesteś wolny!',
-              'Zagraj ponownie',
-              () => {
-                player.hp = 100;
-                player.oil = 100;
-                loadLevel(0);
-                running = true;
-              }
-            );
+            audio.playTone(640, 'sine', 0.35, 0.16);
+            if (currentLevel + 1 < levels.length) {
+              loadLevel(currentLevel + 1);
+            } else {
+              running = false;
+              showOverlay(
+                'Mag Xanaxar Pokonany!',
+                'Rozgromiłeś rogate diabły, białe kitle i samego Maga Xanaxara. Ocaliłeś swój Dar Jasnowidza i uciekłeś ze szpitala!',
+                'Zagraj ponownie',
+                () => {
+                  player.hp = 100;
+                  loadLevel(0);
+                  running = true;
+                }
+              );
+            }
           }
         }
 
@@ -643,14 +736,16 @@
       function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        ctx.fillStyle = '#0b0d14';
+        // Tło szpitala (zmienia odcień przy aktywnym Darze Jasnowidza)
+        ctx.fillStyle = player.visionActive ? '#0c1528' : '#0b0d14';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         ctx.save();
         ctx.translate(-cameraX, 0);
 
+        // Okna z kratami
         for (let wx = 180; wx < state.width; wx += 420) {
-          ctx.fillStyle = '#131826';
+          ctx.fillStyle = player.visionActive ? '#172554' : '#131826';
           ctx.fillRect(wx, 110, 90, 120);
           ctx.strokeStyle = '#334155';
           ctx.lineWidth = 3;
@@ -662,18 +757,31 @@
           }
         }
 
+        // Platformy i ukryte mosty Jasnowidza
         state.platforms.forEach(p => {
-          ctx.fillStyle = '#1e293b';
-          ctx.fillRect(p.x, p.y, p.w, p.h);
-          ctx.fillStyle = '#334155';
-          ctx.fillRect(p.x, p.y, p.w, 4);
+          if (p.hidden && !player.visionActive) return;
+          if (p.hidden) {
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.strokeRect(p.x, p.y, p.w, p.h);
+          } else {
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(p.x, p.y, p.w, 4);
+          }
         });
 
-        ctx.fillStyle = player.keysCollected >= 3 ? '#16a34a' : '#7f1d1d';
-        ctx.fillRect(state.doorX, 390, 42, 80);
+        // Drzwi wyjściowe
+        const bossAlive = state.enemies.some(e => e.type === 'xanaxar');
+        const doorOpen = player.keysCollected >= 3 && !(currentLevel === 2 && bossAlive);
+        ctx.fillStyle = doorOpen ? '#16a34a' : '#7f1d1d';
+        ctx.fillRect(state.doorX, 390, 44, 80);
         ctx.strokeStyle = '#94a3b8';
-        ctx.strokeRect(state.doorX, 390, 42, 80);
+        ctx.strokeRect(state.doorX, 390, 44, 80);
 
+        // Klucze
         state.keyItems.forEach(k => {
           if (k.taken) return;
           ctx.fillStyle = '#facc15';
@@ -682,23 +790,54 @@
           ctx.fill();
         });
 
-        state.oils.forEach(o => {
-          if (o.taken) return;
-          ctx.fillStyle = '#f97316';
-          ctx.fillRect(o.x, o.y, 18, 24);
-        });
-
+        // Przeciwnicy
         state.enemies.forEach(en => {
+          if (en.hidden && !player.visionActive) return;
           ctx.save();
-          if (en.stun > 0) ctx.globalAlpha = 0.45;
-          if (en.type === 'demon') {
-            ctx.fillStyle = '#09090b';
+          if (en.hitFlash > 0) ctx.filter = 'brightness(2.5)';
+
+          if (en.type === 'devil') {
+            // Rogaty diabeł
+            ctx.fillStyle = '#991b1b';
+            ctx.fillRect(en.x, en.y + 8, en.w, en.h - 8);
+            // Rogi
+            ctx.fillStyle = '#fef08a';
+            ctx.beginPath();
+            ctx.moveTo(en.x + 4, en.y + 8);
+            ctx.lineTo(en.x + 8, en.y - 4);
+            ctx.lineTo(en.x + 13, en.y + 8);
+            ctx.moveTo(en.x + 21, en.y + 8);
+            ctx.lineTo(en.x + 26, en.y - 4);
+            ctx.lineTo(en.x + 30, en.y + 8);
+            ctx.fill();
+            // Oczy
+            ctx.fillStyle = '#fde047';
+            ctx.fillRect(en.x + 8, en.y + 16, 5, 4);
+            ctx.fillRect(en.x + 21, en.y + 16, 5, 4);
+          } else if (en.type === 'orderly') {
+            // Człowiek w białym kitlu z wielką strzykawką
+            ctx.fillStyle = '#f8fafc';
             ctx.fillRect(en.x, en.y, en.w, en.h);
-            ctx.fillStyle = '#ef4444';
-            ctx.fillRect(en.x + 7, en.y + 12, 5, 5);
-            ctx.fillRect(en.x + 20, en.y + 12, 5, 5);
-          } else {
-            const floatY = en.y + Math.sin(Date.now() * 0.008) * 5;
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(en.x + 7, en.y + 10, 5, 4);
+            ctx.fillRect(en.x + 20, en.y + 10, 5, 4);
+            // Wielka strzykawka w dłoni
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(en.x - 10, en.y + 22, 24, 6);
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(en.x - 18, en.y + 24, 8, 2);
+          } else if (en.type === 'ghost') {
+            // Duch widoczny w wizji Jasnowidza
+            ctx.fillStyle = 'rgba(125, 211, 252, 0.65)';
+            ctx.beginPath();
+            ctx.arc(en.x + 17, en.y + 18, 16, Math.PI, 0);
+            ctx.lineTo(en.x + 33, en.y + 44);
+            ctx.lineTo(en.x + 1, en.y + 44);
+            ctx.closePath();
+            ctx.fill();
+          } else if (en.type === 'xanaxar') {
+            // Boss: Mag Xanaxar
+            const floatY = en.y + Math.sin(Date.now() * 0.008) * 6;
             ctx.fillStyle = '#581c87';
             ctx.beginPath();
             ctx.moveTo(en.x + en.w / 2, floatY);
@@ -707,49 +846,71 @@
             ctx.closePath();
             ctx.fill();
 
-            ctx.fillStyle = '#e879f9';
-            ctx.fillRect(en.x + 11, floatY + 18, 5, 4);
-            ctx.fillRect(en.x + 20, floatY + 18, 5, 4);
+            ctx.fillStyle = '#f0abfc';
+            ctx.fillRect(en.x + 13, floatY + 20, 6, 5);
+            ctx.fillRect(en.x + 25, floatY + 20, 6, 5);
 
-            ctx.strokeStyle = '#a855f7';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(en.x - 4, floatY + 14);
-            ctx.lineTo(en.x - 4, floatY + en.h);
-            ctx.stroke();
+            // Pasek HP Bossa nad głową
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(en.x - 8, floatY - 14, 60, 6);
+            ctx.fillStyle = '#c084fc';
+            ctx.fillRect(en.x - 8, floatY - 14, 60 * (en.hp / en.maxHp), 6);
           }
           ctx.restore();
         });
 
-        pills.forEach(pill => {
-          ctx.fillStyle = '#c084fc';
-          ctx.fillRect(pill.x - 7, pill.y - 4, 7, 8);
-          ctx.fillStyle = '#f8fafc';
-          ctx.fillRect(pill.x, pill.y - 4, 7, 8);
+        // Lecące strzykawki i pociski
+        projectiles.forEach(pr => {
+          if (pr.kind === 'syringe') {
+            ctx.fillStyle = '#4ade80';
+            ctx.fillRect(pr.x - 10, pr.y - 3, 16, 6);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(pr.x + 6, pr.y - 1, 8, 2);
+          } else {
+            ctx.fillStyle = '#c084fc';
+            ctx.fillRect(pr.x - 7, pr.y - 4, 7, 8);
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(pr.x, pr.y - 4, 7, 8);
+          }
         });
 
+        // Jasnowidz + Magiczna Miotła
         ctx.save();
         if (player.invuln > 0 && Math.floor(player.invuln / 4) % 2 === 0) ctx.globalAlpha = 0.4;
-        ctx.fillStyle = '#cbd5e1';
+        // Peleryna Jasnowidza
+        ctx.fillStyle = '#312e81';
         ctx.fillRect(player.x, player.y, player.w, player.h);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(player.facing === 1 ? player.x + 16 : player.x + 4, player.y + 10, 7, 5);
+        // Świecące oczy Jasnowidza
+        ctx.fillStyle = player.visionActive ? '#38bdf8' : '#fde047';
+        ctx.fillRect(player.facing === 1 ? player.x + 17 : player.x + 5, player.y + 10, 7, 5);
+
+        // Magiczna Miotła w dłoni + efekt zamachu
+        const broomX = player.facing === 1 ? player.x + player.w - 2 : player.x - 26;
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(broomX, player.y + 24, 28, 4);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fillRect(player.facing === 1 ? broomX + 24 : broomX - 8, player.y + 20, 10, 12);
+
+        if (player.broomTimer > 0) {
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          const arcX = player.facing === 1 ? player.x + player.w + 18 : player.x - 18;
+          ctx.arc(arcX, player.y + 24, 34, -1.1, 1.1, player.facing === -1);
+          ctx.stroke();
+        }
         ctx.restore();
 
         ctx.restore();
 
-        const px = player.x - cameraX + player.w / 2;
-        const py = player.y + player.h / 2;
-        const radius = flashAnim > 0 ? 340 : 120 + player.oil * 1.5;
-
-        const grad = ctx.createRadialGradient(px, py, radius * 0.25, px, py, radius);
-        grad.addColorStop(0, 'rgba(0,0,0,0)');
-        grad.addColorStop(1, 'rgba(4,5,9,0.93)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+        // Lekka winieta i poświata Daru Jasnowidza
+        if (player.visionActive) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+          ctx.lineWidth = 8;
+          ctx.strokeRect(0, 0, canvas.width, canvas.height);
+        }
         if (poisonTimer > 0) {
-          ctx.fillStyle = `rgba(147, 51, 234, ${0.18 + Math.sin(Date.now() * 0.02) * 0.08})`;
+          ctx.fillStyle = `rgba(34, 197, 94, ${0.15 + Math.sin(Date.now() * 0.02) * 0.07})`;
           ctx.fillRect(0, 0, canvas.width, canvas.height);
         }
       }
@@ -764,7 +925,6 @@
         audio.init();
         document.getElementById('overlay').style.display = 'none';
         player.hp = 100;
-        player.oil = 100;
         loadLevel(0);
         running = true;
       };
