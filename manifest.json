@@ -1,0 +1,21 @@
+{
+  "name": "Oddział 13: Ucieczka z Cienia",
+  "short_name": "Oddział 13",
+  "description": "Mroczna platformówka 2D w klimacie opuszczonego szpitala psychiatrycznego.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#090a0f",
+  "theme_color": "#090a0f",
+  "lang": "pl-PL",
+  "categories": ["games"],
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
