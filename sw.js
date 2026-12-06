@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oddzial-13-v2';
+const CACHE_NAME = 'oddzial-13-v13';
 const APP_SHELL = [
   './',
   './index.html',
