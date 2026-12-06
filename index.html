@@ -1,0 +1,2126 @@
+```html
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#090a0f">
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Oddział 13: Ucieczka z Cienia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #040508;
+      --panel-bg: rgba(9, 12, 18, 0.9);
+      --border-rust: rgba(148, 163, 184, 0.22);
+      --amber-lamp: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.45);
+      --blood-red: #dc2626;
+      --sanity-teal: #2dd4bf;
+      --text-main: #e2e8f0;
+      --text-dim: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, sans-serif;
+      touch-action: none;
+    }
+
+    h1, h2, h3, .font-gothic {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    #game-wrap {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #030407;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* TOP HUD */
+    #hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: max(10px, env(safe-area-inset-top)) 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(7, 10, 15, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 6px 12px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .meter-box {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 88px;
+    }
+
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(30, 41, 59, 0.85);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    #bar-sanity {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #0d9488, #2dd4bf);
+      transition: width 0.2s ease;
+    }
+
+    #bar-lamp {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+      transition: width 0.15s linear;
+    }
+
+    .hud-stat {
+      display: flex;
+      flex-direction: column;
+      padding-left: 8px;
+      border-left: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .hud-stat .lbl {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      font-weight: 700;
+    }
+
+    .hud-stat .val {
+      font-family: 'Cinzel', serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .hud-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(12, 16, 24, 0.85);
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--amber-lamp);
+    }
+
+    /* STORY NOTE TOAST */
+    #note-toast {
+      align-self: center;
+      max-width: 540px;
+      background: rgba(15, 18, 26, 0.92);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 14px;
+      padding: 10px 16px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #note-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #note-toast .note-title {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #fbbf24;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    #note-toast .note-text {
+      font-size: 12px;
+      font-style: italic;
+      color: #e2e8f0;
+      line-height: 1.4;
+    }
+
+    /* TOUCH CONTROLS */
+    #touch-controls {
+      position: absolute;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: 0 16px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .touch-cluster {
+      display: flex;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .pad-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      background: rgba(10, 14, 22, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .pad-btn:active, .pad-btn.active {
+      transform: scale(0.92);
+      background: rgba(245, 158, 11, 0.22);
+      border-color: #fbbf24;
+    }
+
+    #btn-flash {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(45, 26, 8, 0.75);
+      color: #fde68a;
+    }
+
+    #btn-jump {
+      border-color: rgba(45, 212, 191, 0.45);
+      background: rgba(10, 32, 34, 0.75);
+      color: #99f6e4;
+    }
+
+    /* OVERLAY MODALS */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at center, rgba(8, 11, 18, 0.82) 0%, rgba(2, 3, 6, 0.96) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 470px;
+      background: var(--panel-bg);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 24px;
+      padding: 26px 24px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 40px rgba(245, 158, 11, 0.08);
+    }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(220, 38, 38, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(220, 38, 38, 0.38);
+      margin-bottom: 10px;
+    }
+
+    .main-title {
+      font-size: clamp(24px, 5.5vw, 32px);
+      font-weight: 800;
+      line-height: 1.15;
+      color: #f8fafc;
+      text-shadow: 0 0 24px rgba(245, 158, 11, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .lore-text {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+
+    .legend-item {
+      background: rgba(15, 20, 30, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 9px;
+    }
+
+    .legend-item strong {
+      display: block;
+      font-size: 11px;
+      color: #fbbf24;
+      margin-bottom: 2px;
+    }
+
+    .legend-item span {
+      font-size: 10px;
+      color: var(--text-dim);
+      line-height: 1.3;
+      display: block;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: linear-gradient(135deg, #b45309 0%, #d97706 50%, #991b1b 100%);
+      color: #fff;
+      font-family: 'Cinzel', serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 26px rgba(217, 119, 6, 0.35);
+      transition: transform 0.12s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.85);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 16px 0 20px;
+    }
+
+    .stat-card {
+      background: rgba(15, 20, 30, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+
+    .stat-card .num {
+      font-family: 'Cinzel', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    .stat-card .desc {
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .controls-footer {
+      margin-top: 14px;
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud">
+      <div class="hud-row">
+        <div class="hud-group">
+          <div class="meter-box">
+            <div class="meter-label">
+              <span>Poczytalność</span>
+              <span id="txt-sanity">100%</span>
+            </div>
+            <div class="meter-track"><div id="bar-sanity"></div></div>
+          </div>
+
+          <div class="meter-box">
+            <div class="meter-label">
+              <span>Oliwa Lampy</span>
+              <span id="txt-lamp">100%</span>
+            </div>
+            <div class="meter-track"><div id="bar-lamp"></div></div>
+          </div>
+
+          <div class="hud-stat">
+            <span class="lbl">Klucze</span>
+            <span id="hud-keys" class="val" style="color: #fbbf24;">0 / 3</span>
+          </div>
+
+          <div class="hud-stat">
+            <span class="lbl">Oddział</span>
+            <span id="hud-level" class="val">I / III</span>
+          </div>
+
+          <div class="hud-stat">
+            <span class="lbl">Wynik</span>
+            <span id="hud-score" class="val">0</span>
+          </div>
+        </div>
+
+        <div class="hud-btns">
+          <button id="btn-sound" class="icon-btn" title="Dźwięk" aria-label="Dźwięk">
+            <svg id="ico-sound-on" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+            </svg>
+            <svg id="ico-sound-off" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="display:none;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+            </svg>
+          </button>
+          <button id="btn-pause" class="icon-btn" title="Pauza" aria-label="Pauza">
+            <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 9v6m4-6v6"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Patient Note Narrative Toast -->
+      <div id="note-toast">
+        <div id="note-toast-title" class="note-title">Odnaleziona notatka pacjenta</div>
+        <div id="note-toast-text" class="note-text">„Nie pozwól, by zgasło światło...”</div>
+      </div>
+    </div>
+
+    <!-- TOUCH CONTROLS -->
+    <div id="touch-controls">
+      <div class="touch-cluster">
+        <button id="btn-left" class="pad-btn" aria-label="W lewo">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span>LEWO</span>
+        </button>
+        <button id="btn-right" class="pad-btn" aria-label="W prawo">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          <span>PRAWO</span>
+        </button>
+      </div>
+
+      <div class="touch-cluster">
+        <button id="btn-flash" class="pad-btn" aria-label="Błysk lampy">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M6.343 6.343L4.929 4.929m12.728 0l-1.414 1.414M6.343 17.657l-1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z"/></svg>
+          <span>BŁYSK</span>
+        </button>
+        <button id="btn-jump" class="pad-btn" aria-label="Skok">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+          <span>SKOK x2</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- START OVERLAY -->
+    <div id="screen-start" class="overlay">
+      <div class="card">
+        <span class="tag-pill">Szpital Psychiatryczny św. Łukasza • 1986</span>
+        <h1 class="main-title">Oddział 13:<br/>Ucieczka z Cienia</h1>
+        <p class="lore-text">
+          Budzisz się w zamkniętym skrzydle opuszczonego zakładu. Świetlówki dogasają, a z mroku wypełzają Cieniste Demony. Chwyć lampę naftową, odnajdź <strong>3 klucze</strong> na każdym piętrze i wydostań się na zewnątrz.
+        </p>
+
+        <div class="legend-grid">
+          <div class="legend-item">
+            <strong>Błysk Lampy (E)</strong>
+            <span>Oślepia i zamraża demony na 3,5 sek. (zużywa 25% oliwy).</span>
+          </div>
+          <div class="legend-item">
+            <strong>Podwójny Skok</strong>
+            <span>Naciśnij skok w powietrzu, by dosięgnąć wysokich półek.</span>
+          </div>
+          <div class="legend-item">
+            <strong>3 Klucze + Drzwi</strong>
+            <span>Zbierz wszystkie klucze oddziału, by otworzyć pancerne wyjście.</span>
+          </div>
+        </div>
+
+        <button id="btn-start" class="btn-primary">Wejdź w Mrok</button>
+
+        <div class="controls-footer">
+          Rekord punktowy: <strong id="start-best" style="color:#fbbf24;">0</strong> pkt<br/>
+          Klawiatura: A/D lub Strzałki • W/Spacja (Skok x2) • E/Shift (Błysk lampy) • Dotyk / Pad
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL CLEAR OVERLAY -->
+    <div id="screen-levelclear" class="overlay hidden">
+      <div class="card">
+        <span class="tag-pill" style="background: rgba(45, 212, 191, 0.16); color: #5eead4; border-color: rgba(45, 212, 191, 0.4);">Oddział oczyszczony</span>
+        <h2 id="clear-title" class="main-title" style="font-size: 26px;">Oddział I Ukończony</h2>
+        <p id="clear-desc" class="lore-text">Pancerne drzwi ustępują ze zgrzytem. Schodzisz coraz głębiej w trzewia szpitala...</p>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div id="clear-score" class="num">0</div>
+            <div class="desc">Aktualny wynik</div>
+          </div>
+          <div class="stat-card">
+            <div id="clear-notes" class="num" style="color: #5eead4;">0/2</div>
+            <div class="desc">Notatki</div>
+          </div>
+          <div class="stat-card">
+            <div id="clear-sanity" class="num" style="color: #e2e8f0;">100%</div>
+            <div class="desc">Poczytalność</div>
+          </div>
+        </div>
+        <button id="btn-next-level" class="btn-primary">Przejdź na kolejny oddział</button>
+      </div>
+    </div>
+
+    <!-- PAUSE OVERLAY -->
+    <div id="screen-pause" class="overlay hidden">
+      <div class="card">
+        <span class="tag-pill">Wstrzymano</span>
+        <h2 class="main-title" style="font-size: 26px;">Chwila Ciszy</h2>
+        <p class="lore-text">Cienie czają się tuż za kręgiem Twojej lampy...</p>
+        <button id="btn-resume" class="btn-primary">Wznów ucieczkę</button>
+        <button id="btn-restart-pause" class="btn-secondary">Zacznij od Oddziału I</button>
+      </div>
+    </div>
+
+    <!-- GAME OVER / VICTORY OVERLAY -->
+    <div id="screen-end" class="overlay hidden">
+      <div class="card">
+        <span id="end-tag" class="tag-pill">Pochłonięty przez mrok</span>
+        <h2 id="end-title" class="main-title" style="font-size: 28px;">Utrata Zmysłów</h2>
+        <p id="end-desc" class="lore-text">Cienie dopadły Cię w mrocznym korytarzu Oddziału 13.</p>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div id="end-score" class="num">0</div>
+            <div class="desc">Wynik końcowy</div>
+          </div>
+          <div class="stat-card">
+            <div id="end-best" class="num" style="color: #5eead4;">0</div>
+            <div class="desc">Najlepszy wynik</div>
+          </div>
+          <div class="stat-card">
+            <div id="end-ward" class="num" style="color: #e2e8f0;">I</div>
+            <div class="desc">Osiągnięty oddział</div>
+          </div>
+        </div>
+
+        <button id="btn-retry" class="btn-primary">Spróbuj ponownie</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+       * 1. WEB AUDIO API — HORROR AMBIENT & SFX SYNTHESIZER
+       * ------------------------------------------------------------------- */
+      class HorrorAudio {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+          this.ambientStarted = false;
+          this.ambientGain = null;
+        }
+
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          if (this.ctx && !this.ambientStarted) {
+            this.startAmbientDrone();
+          }
+        }
+
+        setMuted(mute) {
+          this.muted = mute;
+          if (this.ambientGain && this.ctx) {
+            this.ambientGain.gain.setTargetAtTime(mute ? 0 : 0.045, this.ctx.currentTime, 0.1);
+          }
+        }
+
+        startAmbientDrone() {
+          if (!this.ctx) return;
+          this.ambientStarted = true;
+
+          const now = this.ctx.currentTime;
+          this.ambientGain = this.ctx.createGain();
+          this.ambientGain.gain.setValueAtTime(this.muted ? 0 : 0.045, now);
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(140, now);
+
+          // Low eerie hospital hum
+          const osc1 = this.ctx.createOscillator();
+          osc1.type = 'sawtooth';
+          osc1.frequency.setValueAtTime(55, now); // A1
+
+          const osc2 = this.ctx.createOscillator();
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(58.27, now); // Bb1 dissonance
+
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(this.ambientGain);
+          this.ambientGain.connect(this.ctx.destination);
+
+          osc1.start(now);
+          osc2.start(now);
+        }
+
+        playJump(isDouble) {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          const startF = isDouble ? 280 : 190;
+          osc.frequency.setValueAtTime(startF, now);
+          osc.frequency.exponentialRampToValueAtTime(startF * 1.75, now + 0.14);
+
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.15);
+        }
+
+        playFlash() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          // High bright burst + low thump
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1250, now);
+          osc.frequency.exponentialRampToValueAtTime(220, now + 0.35);
+
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        }
+
+        playKeyPickup() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          [880, 1174.66, 1396.91].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.06);
+            gain.gain.setValueAtTime(0.13, now + i * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.22);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + i * 0.06);
+            osc.stop(now + i * 0.06 + 0.23);
+          });
+        }
+
+        playOilPickup() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(360, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.18);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        }
+
+        playNotePickup() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+
+        playHurt() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(145, now);
+          osc.frequency.linearRampToValueAtTime(68, now + 0.28);
+
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        }
+
+        playDoorUnlock() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          [220, 277.18, 329.63, 440].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.14, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.32);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.33);
+          });
+        }
+      }
+
+      const audio = new HorrorAudio();
+
+      /* -------------------------------------------------------------------
+       * 2. LOCALSTORAGE SAVE STATE
+       * ------------------------------------------------------------------- */
+      const STORAGE_KEY = 'oddzial_13_save_v1';
+      let saveData = {
+        bestScore: 0,
+        muted: false
+      };
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) saveData = { ...saveData, ...JSON.parse(raw) };
+        } catch (e) {}
+        audio.setMuted(!!saveData.muted);
+        updateSoundIcon();
+        document.getElementById('start-best').textContent = saveData.bestScore.toLocaleString('pl-PL');
+      }
+
+      function persistSave() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+        } catch (e) {}
+        document.getElementById('start-best').textContent = saveData.bestScore.toLocaleString('pl-PL');
+      }
+
+      /* -------------------------------------------------------------------
+       * 3. HAND-CRAFTED LEVELS (3 ASYLUM WARDS)
+       * ------------------------------------------------------------------- */
+      const LEVELS = [
+        {
+          roman: 'I',
+          name: 'Oddział I: Izolatki',
+          intro: 'Zardzewiałe kraty i opuszczone cele. Odnajdź 3 klucze strażników i otwórz pancerne przejście na niższy poziom.',
+          width: 2600,
+          height: 820,
+          spawn: { x: 110, y: 630 },
+          exitDoor: { x: 2450, y: 584, w: 54, h: 96 },
+          platforms: [
+            // Main floor segments with gaps
+            { x: 0, y: 680, w: 760, h: 140, type: 'stone' },
+            { x: 840, y: 680, w: 720, h: 140, type: 'stone' },
+            { x: 1650, y: 680, w: 950, h: 140, type: 'stone' },
+
+            // Upper cell balconies & walkways
+            { x: 240, y: 555, w: 220, h: 22, type: 'catwalk' },
+            { x: 540, y: 445, w: 210, h: 22, type: 'catwalk' },
+            { x: 820, y: 530, w: 190, h: 20, type: 'fragile' }, // Fragile wooden plank!
+            { x: 1090, y: 420, w: 240, h: 22, type: 'catwalk' },
+            { x: 1410, y: 520, w: 200, h: 22, type: 'catwalk' },
+            { x: 1740, y: 545, w: 220, h: 22, type: 'catwalk' },
+            { x: 2040, y: 430, w: 240, h: 22, type: 'catwalk' },
+            { x: 2260, y: 540, w: 160, h: 20, type: 'fragile' }
+          ],
+          hazards: [
+            { x: 430, y: 652, w: 56, h: 28, type: 'bed' },       // Overturned hospital bed
+            { x: 1020, y: 666, w: 95, h: 14, type: 'puddle' },   // Electrified water puddle
+            { x: 1360, y: 662, w: 72, h: 18, type: 'spikes' },   // Rusty spikes
+            { x: 1920, y: 652, w: 56, h: 28, type: 'bed' },
+            { x: 2150, y: 666, w: 105, h: 14, type: 'puddle' }
+          ],
+          enemies: [
+            { type: 'stalker', x: 560, y: 626, minX: 495, maxX: 730, speed: 95 },
+            { type: 'stalker', x: 1180, y: 366, minX: 1100, maxX: 1310, speed: 85 },
+            { type: 'wraith', x: 1580, y: 430, baseY: 430, ampY: 45, speed: 2.2 },
+            { type: 'stalker', x: 2050, y: 626, minX: 1985, maxX: 2130, speed: 115 }
+          ],
+          items: [
+            { type: 'key', x: 635, y: 405 },
+            { type: 'key', x: 1205, y: 380 },
+            { type: 'key', x: 2155, y: 390 },
+            { type: 'oil', x: 345, y: 515 },
+            { type: 'oil', x: 1500, y: 480 },
+            { type: 'oil', x: 1840, y: 505 },
+            { type: 'note', x: 140, y: 640, title: 'Wpis #04 — Izolatka B', text: '„Świetlówki zaczęły mrugać o 3:15. Coś drapie w drzwi od środka, choć cela jest pusta...”' },
+            { type: 'note', x: 1760, y: 640, title: 'Raport Pielęgniarki', text: '„Cienie boją się gwałtownego rozbłysku lampy. Zawsze miej zapas oliwy przy sobie.”' }
+          ]
+        },
+        {
+          roman: 'II',
+          name: 'Oddział II: Sala Zabiegowa',
+          intro: 'Zimne stoły operacyjne, zerwane przewody wysokiego napięcia i zjawy unoszące się pod sufitem.',
+          width: 3000,
+          height: 860,
+          spawn: { x: 100, y: 660 },
+          exitDoor: { x: 2840, y: 614, w: 54, h: 96 },
+          platforms: [
+            { x: 0, y: 710, w: 680, h: 150, type: 'stone' },
+            { x: 780, y: 710, w: 660, h: 150, type: 'stone' },
+            { x: 1540, y: 710, w: 680, h: 150, type: 'stone' },
+            { x: 2320, y: 710, w: 680, h: 150, type: 'stone' },
+
+            // Mid & High platforms
+            { x: 220, y: 580, w: 190, h: 22, type: 'catwalk' },
+            { x: 490, y: 465, w: 180, h: 20, type: 'fragile' },
+            { x: 760, y: 360, w: 230, h: 22, type: 'catwalk' },
+            { x: 1070, y: 490, w: 210, h: 22, type: 'catwalk' },
+            { x: 1360, y: 585, w: 170, h: 20, type: 'fragile' },
+            { x: 1620, y: 460, w: 230, h: 22, type: 'catwalk' },
+            { x: 1930, y: 350, w: 220, h: 22, type: 'catwalk' },
+            { x: 2230, y: 480, w: 180, h: 20, type: 'fragile' },
+            { x: 2490, y: 570, w: 210, h: 22, type: 'catwalk' }
+          ],
+          hazards: [
+            { x: 370, y: 696, w: 100, h: 14, type: 'puddle' },
+            { x: 920, y: 682, w: 56, h: 28, type: 'bed' },
+            { x: 1180, y: 692, w: 80, h: 18, type: 'spikes' },
+            { x: 1720, y: 696, w: 110, h: 14, type: 'puddle' },
+            { x: 2020, y: 682, w: 56, h: 28, type: 'bed' },
+            { x: 2560, y: 692, w: 84, h: 18, type: 'spikes' }
+          ],
+          enemies: [
+            { type: 'stalker', x: 520, y: 656, minX: 480, maxX: 660, speed: 120 },
+            { type: 'wraith', x: 720, y: 500, baseY: 500, ampY: 55, speed: 2.6 },
+            { type: 'stalker', x: 1150, y: 436, minX: 1080, maxX: 1260, speed: 110 },
+            { type: 'wraith', x: 1490, y: 450, baseY: 450, ampY: 60, speed: 2.8 },
+            { type: 'stalker', x: 1880, y: 656, minX: 1840, maxX: 2000, speed: 130 },
+            { type: 'stalker', x: 2420, y: 656, minX: 2340, maxX: 2540, speed: 135 }
+          ],
+          items: [
+            { type: 'key', x: 870, y: 320 },
+            { type: 'key', x: 2035, y: 310 },
+            { type: 'key', x: 2710, y: 665 },
+            { type: 'oil', x: 305, y: 540 },
+            { type: 'oil', x: 1170, y: 450 },
+            { type: 'oil', x: 1730, y: 420 },
+            { type: 'oil', x: 2590, y: 530 },
+            { type: 'note', x: 785, y: 320, title: 'Dziennik Ordynatora', text: '„Eksperyment 13 otworzył przejście w piwnicach. Pacjenci słyszą głosy z szybów wentylacyjnych.”' },
+            { type: 'note', x: 1630, y: 670, title: 'Wyszeptane ostrzeżenie', text: '„Stare deski pod sufitem pękają pod ciężarem. Skacz natychmiast, gdy usłyszysz trzask!”' }
+          ]
+        },
+        {
+          roman: 'III',
+          name: 'Oddział III: Podziemia i Wyjście',
+          intro: 'Zalane kotłownie i ostatnia krata dzieląca Cię od wolności. Cienie są tu najszybsze — nie wahaj się użyć lampy!',
+          width: 3400,
+          height: 880,
+          spawn: { x: 100, y: 680 },
+          exitDoor: { x: 3240, y: 634, w: 58, h: 96 },
+          platforms: [
+            { x: 0, y: 730, w: 620, h: 150, type: 'stone' },
+            { x: 720, y: 730, w: 580, h: 150, type: 'stone' },
+            { x: 1410, y: 730, w: 620, h: 150, type: 'stone' },
+            { x: 2140, y: 730, w: 540, h: 150, type: 'stone' },
+            { x: 2790, y: 730, w: 610, h: 150, type: 'stone' },
+
+            // Complex verticality
+            { x: 210, y: 600, w: 180, h: 22, type: 'catwalk' },
+            { x: 460, y: 480, w: 170, h: 20, type: 'fragile' },
+            { x: 710, y: 370, w: 220, h: 22, type: 'catwalk' },
+            { x: 1010, y: 490, w: 190, h: 22, type: 'catwalk' },
+            { x: 1290, y: 580, w: 160, h: 20, type: 'fragile' },
+            { x: 1540, y: 450, w: 210, h: 22, type: 'catwalk' },
+            { x: 1830, y: 340, w: 220, h: 22, type: 'catwalk' },
+            { x: 2130, y: 470, w: 180, h: 20, type: 'fragile' },
+            { x: 2390, y: 585, w: 200, h: 22, type: 'catwalk' },
+            { x: 2670, y: 460, w: 170, h: 20, type: 'fragile' },
+            { x: 2920, y: 570, w: 210, h: 22, type: 'catwalk' }
+          ],
+          hazards: [
+            { x: 340, y: 716, w: 105, h: 14, type: 'puddle' },
+            { x: 860, y: 712, w: 80, h: 18, type: 'spikes' },
+            { x: 1120, y: 702, w: 56, h: 28, type: 'bed' },
+            { x: 1620, y: 716, w: 115, h: 14, type: 'puddle' },
+            { x: 1860, y: 712, w: 84, h: 18, type: 'spikes' },
+            { x: 2340, y: 702, w: 56, h: 28, type: 'bed' },
+            { x: 2960, y: 716, w: 110, h: 14, type: 'puddle' }
+          ],
+          enemies: [
+            { type: 'stalker', x: 500, y: 676, minX: 460, maxX: 605, speed: 135 },
+            { type: 'wraith', x: 670, y: 520, baseY: 520, ampY: 65, speed: 3.0 },
+            { type: 'stalker', x: 1080, y: 436, minX: 1020, maxX: 1185, speed: 125 },
+            { type: 'wraith', x: 1355, y: 440, baseY: 440, ampY: 60, speed: 3.1 },
+            { type: 'stalker', x: 1750, y: 676, minX: 1745, maxX: 1850, speed: 140 },
+            { type: 'stalker', x: 2220, y: 676, minX: 2150, maxX: 2325, speed: 145 },
+            { type: 'wraith', x: 2730, y: 540, baseY: 540, ampY: 65, speed: 3.2 },
+            { type: 'stalker', x: 3120, y: 676, minX: 3080, maxX: 3210, speed: 150 }
+          ],
+          items: [
+            { type: 'key', x: 815, y: 330 },
+            { type: 'key', x: 1935, y: 300 },
+            { type: 'key', x: 3020, y: 530 },
+            { type: 'oil', x: 295, y: 560 },
+            { type: 'oil', x: 1095, y: 450 },
+            { type: 'oil', x: 1640, y: 410 },
+            { type: 'oil', x: 2480, y: 545 },
+            { type: 'note', x: 725, y: 330, title: 'Ostatni List', text: '„Za pancernymi drzwiami na końcu korytarza widać deszcz i bramę wyjściową. Biegnij i nie oglądaj się za siebie!”' },
+            { type: 'note', x: 2410, y: 685, title: 'Wydrapane na ścianie', text: '„Światło jest Twoją jedyną bronią. Oddział 13 nie wypuszcza nikogo po zmroku.”' }
+          ]
+        }
+      ];
+
+      /* -------------------------------------------------------------------
+       * 4. CANVAS & ENGINE STATE
+       * ------------------------------------------------------------------- */
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      let cw = 0;
+      let ch = 0;
+      let dpr = 1;
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = window.innerWidth;
+        ch = window.innerHeight;
+        canvas.width = Math.floor(cw * dpr);
+        canvas.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      let state = 'START'; // 'START' | 'PLAYING' | 'PAUSED' | 'LEVEL_CLEAR' | 'GAME_OVER' | 'VICTORY'
+      let lastTimestamp = 0;
+      let levelIndex = 0;
+      let totalScore = 0;
+      let camera = { x: 0, y: 0 };
+      let screenShake = 0;
+      let lampFlicker = 1;
+      let noteToastTimer = 0;
+
+      // Active level runtime entities
+      let currentLevel = null;
+      let platforms = [];
+      let hazards = [];
+      let enemies = [];
+      let items = [];
+      let particles = [];
+      let dustMotes = [];
+      let bgWindows = [];
+
+      // Player entity
+      const player = {
+        x: 100,
+        y: 600,
+        w: 28,
+        h: 50,
+        vx: 0,
+        vy: 0,
+        facing: 1,
+        grounded: false,
+        jumpsLeft: 2,
+        coyoteTimer: 0,
+        sanity: 100,
+        lampOil: 100,
+        keys: 0,
+        notesFound: 0,
+        invulnTimer: 0,
+        flashTimer: 0,
+        flashCooldown: 0,
+        animTime: 0
+      };
+
+      const input = {
+        left: false,
+        right: false
+      };
+
+      /* -------------------------------------------------------------------
+       * 5. LEVEL INITIALIZATION & ATMOSPHERIC PROPS
+       * ------------------------------------------------------------------- */
+      function initLevel(idx) {
+        levelIndex = idx;
+        const blueprint = LEVELS[idx];
+        currentLevel = blueprint;
+
+        platforms = blueprint.platforms.map(p => ({
+          ...p,
+          broken: false,
+          breakTimer: 0,
+          triggered: false
+        }));
+
+        hazards = blueprint.hazards.map(h => ({ ...h, sparkTimer: Math.random() }));
+
+        enemies = blueprint.enemies.map(e => ({
+          ...e,
+          w: e.type === 'stalker' ? 34 : 36,
+          h: e.type === 'stalker' ? 54 : 38,
+          dir: 1,
+          stunTimer: 0,
+          phase: Math.random() * Math.PI * 2
+        }));
+
+        items = blueprint.items.map(it => ({
+          ...it,
+          collected: false,
+          bobPhase: Math.random() * Math.PI * 2
+        }));
+
+        particles = [];
+        player.x = blueprint.spawn.x;
+        player.y = blueprint.spawn.y;
+        player.vx = 0;
+        player.vy = 0;
+        player.facing = 1;
+        player.grounded = false;
+        player.jumpsLeft = 2;
+        player.keys = 0;
+        player.notesFound = 0;
+        player.invulnTimer = 0;
+        player.flashTimer = 0;
+        player.flashCooldown = 0;
+        player.lampOil = Math.max(player.lampOil, 75);
+
+        camera.x = Math.max(0, player.x - cw * 0.35);
+        camera.y = Math.max(0, player.y - ch * 0.55);
+
+        // Generate gothic barred hospital windows & flickering ceiling lamps
+        bgWindows = [];
+        for (let wx = 180; wx < blueprint.width - 150; wx += 360) {
+          bgWindows.push({
+            x: wx,
+            y: 230 + (wx % 3) * 35,
+            w: 84,
+            h: 145,
+            hasLamp: (wx / 360) % 2 === 0,
+            flickerPhase: Math.random() * 10
+          });
+        }
+
+        dustMotes = [];
+        for (let i = 0; i < 65; i++) {
+          dustMotes.push({
+            x: Math.random() * blueprint.width,
+            y: Math.random() * blueprint.height,
+            r: Math.random() * 1.8 + 0.6,
+            vx: (Math.random() - 0.5) * 14,
+            vy: Math.random() * 12 + 4
+          });
+        }
+
+        updateHUD();
+      }
+
+      function startNewGame() {
+        audio.init();
+        totalScore = 0;
+        player.sanity = 100;
+        player.lampOil = 100;
+        initLevel(0);
+        hideAllOverlays();
+        state = 'PLAYING';
+        showNoteToast(LEVELS[0].name, LEVELS[0].intro);
+      }
+
+      function hideAllOverlays() {
+        document.querySelectorAll('.overlay').forEach(el => el.classList.add('hidden'));
+      }
+
+      function showNoteToast(title, text) {
+        const toast = document.getElementById('note-toast');
+        document.getElementById('note-toast-title').textContent = title;
+        document.getElementById('note-toast-text').textContent = text;
+        toast.classList.add('visible');
+        noteToastTimer = 5.2;
+      }
+
+      /* -------------------------------------------------------------------
+       * 6. PLAYER ACTIONS (JUMP, DOUBLE JUMP, LAMP FLASH)
+       * ------------------------------------------------------------------- */
+      function triggerJump() {
+        if (state !== 'PLAYING') return;
+        if (player.grounded || player.coyoteTimer > 0) {
+          player.vy = -565;
+          player.grounded = false;
+          player.coyoteTimer = 0;
+          player.jumpsLeft = 1;
+          audio.playJump(false);
+          spawnParticles(player.x + player.w / 2, player.y + player.h, '#94a3b8', 7);
+        } else if (player.jumpsLeft > 0) {
+          player.vy = -515;
+          player.jumpsLeft = 0;
+          audio.playJump(true);
+          spawnParticles(player.x + player.w / 2, player.y + player.h, '#fbbf24', 11);
+        }
+      }
+
+      function triggerLampFlash() {
+        if (state !== 'PLAYING') return;
+        if (player.flashCooldown > 0) return;
+
+        if (player.lampOil < 20) {
+          showNoteToast('Brak oliwy w lampie!', 'Zebranie kanistra z oliwą pozwoli Ci użyć oślepiającego błysku.');
+          return;
+        }
+
+        player.lampOil = Math.max(0, player.lampOil - 22);
+        player.flashTimer = 0.45;
+        player.flashCooldown = 0.85;
+        screenShake = 8;
+        audio.playFlash();
+
+        const cx = player.x + player.w / 2;
+        const cy = player.y + player.h * 0.45;
+        spawnParticles(cx, cy, '#fef08a', 26);
+
+        // Stun all demons within 270px radius
+        let stunnedCount = 0;
+        enemies.forEach(en => {
+          const ex = en.x + en.w / 2;
+          const ey = en.y + en.h / 2;
+          if (Math.hypot(cx - ex, cy - ey) <= 275) {
+            en.stunTimer = 3.6;
+            stunnedCount++;
+            spawnParticles(ex, ey, '#38bdf8', 14);
+          }
+        });
+
+        if (stunnedCount > 0) {
+          totalScore += stunnedCount * 75;
+        }
+        updateHUD();
+      }
+
+      function damagePlayer(amount, knockbackX) {
+        if (player.invulnTimer > 0 || state !== 'PLAYING') return;
+        player.sanity = Math.max(0, player.sanity - amount);
+        player.invulnTimer = 1.25;
+        player.vx = knockbackX;
+        player.vy = -310;
+        player.grounded = false;
+        screenShake = 14;
+        audio.playHurt();
+        spawnParticles(player.x + player.w / 2, player.y + player.h / 2, '#ef4444', 18);
+
+        if (player.sanity <= 0) {
+          triggerGameOver('Utrata Zmysłów', 'Cienie Oddziału 13 całkowicie pochłonęły Twój umysł.');
+        }
+        updateHUD();
+      }
+
+      function triggerGameOver(title, desc) {
+        state = 'GAME_OVER';
+        if (totalScore > saveData.bestScore) {
+          saveData.bestScore = totalScore;
+          persistSave();
+        }
+        document.getElementById('end-tag').textContent = 'Koniec Ucieczki';
+        document.getElementById('end-tag').style.color = '#fca5a5';
+        document.getElementById('end-title').textContent = title;
+        document.getElementById('end-desc').textContent = desc;
+        document.getElementById('end-score').textContent = totalScore.toLocaleString('pl-PL');
+        document.getElementById('end-best').textContent = saveData.bestScore.toLocaleString('pl-PL');
+        document.getElementById('end-ward').textContent = currentLevel.roman;
+        document.getElementById('screen-end').classList.remove('hidden');
+      }
+
+      function triggerLevelComplete() {
+        audio.playDoorUnlock();
+        totalScore += 300 + Math.floor(player.sanity * 2);
+
+        if (levelIndex < LEVELS.length - 1) {
+          state = 'LEVEL_CLEAR';
+          document.getElementById('clear-title').textContent = `${currentLevel.name} — Ukończono`;
+          document.getElementById('clear-desc').textContent = LEVELS[levelIndex + 1].intro;
+          document.getElementById('clear-score').textContent = totalScore.toLocaleString('pl-PL');
+          document.getElementById('clear-notes').textContent = `${player.notesFound} / 2`;
+          document.getElementById('clear-sanity').textContent = `${Math.ceil(player.sanity)}%`;
+          document.getElementById('screen-levelclear').classList.remove('hidden');
+        } else {
+          // Escaped the entire hospital!
+          state = 'VICTORY';
+          totalScore += 1000;
+          if (totalScore > saveData.bestScore) {
+            saveData.bestScore = totalScore;
+            persistSave();
+          }
+          document.getElementById('end-tag').textContent = 'Wolność Odzyskana';
+          document.getElementById('end-tag').style.color = '#5eead4';
+          document.getElementById('end-title').textContent = 'Uciekłeś z Oddziału 13!';
+          document.getElementById('end-desc').textContent = 'Pancerne wrota otworzyły się na chłodny nocny deszcz. Koszmar szpitala św. Łukasza pozostał za Tobą.';
+          document.getElementById('end-score').textContent = totalScore.toLocaleString('pl-PL');
+          document.getElementById('end-best').textContent = saveData.bestScore.toLocaleString('pl-PL');
+          document.getElementById('end-ward').textContent = 'III / III';
+          document.getElementById('screen-end').classList.remove('hidden');
+        }
+        updateHUD();
+      }
+
+      function spawnParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = Math.random() * 160 + 35;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 30,
+            life: 1,
+            decay: Math.random() * 1.8 + 1.2,
+            size: Math.random() * 3.5 + 1.5,
+            color
+          });
+        }
+      }
+
+      /* -------------------------------------------------------------------
+       * 7. PHYSICS & GAMEPLAY UPDATE
+       * ------------------------------------------------------------------- */
+      function rectOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+        return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+      }
+
+      function update(dt) {
+        // Note toast fade timer
+        if (noteToastTimer > 0) {
+          noteToastTimer -= dt;
+          if (noteToastTimer <= 0) {
+            document.getElementById('note-toast').classList.remove('visible');
+          }
+        }
+
+        // Dust motes drift
+        if (currentLevel) {
+          dustMotes.forEach(m => {
+            m.x += m.vx * dt;
+            m.y += m.vy * dt;
+            if (m.y > currentLevel.height) {
+              m.y = 0;
+              m.x = Math.random() * currentLevel.width;
+            }
+          });
+        }
+
+        if (state !== 'PLAYING') return;
+
+        // Lamp oil slow consumption & flicker
+        player.lampOil = Math.max(8, player.lampOil - dt * 1.35);
+        lampFlicker = 0.94 + Math.sin(performance.now() * 0.025) * 0.04 + (Math.random() - 0.5) * 0.04;
+
+        if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+        if (player.flashTimer > 0) player.flashTimer = Math.max(0, player.flashTimer - dt);
+        if (player.flashCooldown > 0) player.flashCooldown = Math.max(0, player.flashCooldown - dt);
+        if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 30);
+
+        // Horizontal movement
+        const moveAccel = 2100;
+        const maxSpeed = 275;
+        if (input.left && !input.right) {
+          player.vx = Math.max(-maxSpeed, player.vx - moveAccel * dt);
+          player.facing = -1;
+        } else if (input.right && !input.left) {
+          player.vx = Math.min(maxSpeed, player.vx + moveAccel * dt);
+          player.facing = 1;
+        } else {
+          player.vx *= Math.pow(0.0008, dt);
+          if (Math.abs(player.vx) < 8) player.vx = 0;
+        }
+
+        if (Math.abs(player.vx) > 15 && player.grounded) {
+          player.animTime += dt * 11;
+        } else {
+          player.animTime = 0;
+        }
+
+        // Gravity
+        const gravity = 1420;
+        player.vy = Math.min(820, player.vy + gravity * dt);
+
+        // Move X & resolve collisions
+        player.x += player.vx * dt;
+        if (player.x < 12) { player.x = 12; player.vx = 0; }
+        if (player.x + player.w > currentLevel.width - 12) {
+          player.x = currentLevel.width - 12 - player.w;
+          player.vx = 0;
+        }
+
+        platforms.forEach(p => {
+          if (p.broken) return;
+          if (rectOverlap(player.x, player.y, player.w, player.h, p.x, p.y, p.w, p.h)) {
+            if (player.vx > 0) {
+              player.x = p.x - player.w;
+            } else if (player.vx < 0) {
+              player.x = p.x + p.w;
+            }
+            player.vx = 0;
+          }
+        });
+
+        // Move Y & resolve collisions
+        const wasGrounded = player.grounded;
+        player.grounded = false;
+        player.y += player.vy * dt;
+
+        platforms.forEach(p => {
+          if (p.broken) return;
+          if (rectOverlap(player.x, player.y, player.w, player.h, p.x, p.y, p.w, p.h)) {
+            if (player.vy > 0) {
+              player.y = p.y - player.h;
+              player.vy = 0;
+              player.grounded = true;
+              player.jumpsLeft = 2;
+
+              // Trigger fragile wooden plank collapse
+              if (p.type === 'fragile' && !p.triggered) {
+                p.triggered = true;
+                p.breakTimer = 0.65;
+              }
+            } else if (player.vy < 0) {
+              player.y = p.y + p.h;
+              player.vy = 0;
+            }
+          }
+        });
+
+        if (wasGrounded && !player.grounded && player.vy >= 0) {
+          player.coyoteTimer = 0.12;
+        } else if (player.coyoteTimer > 0) {
+          player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
+        }
+
+        // Update fragile platforms
+        platforms.forEach(p => {
+          if (p.type === 'fragile' && p.triggered && !p.broken) {
+            p.breakTimer -= dt;
+            if (p.breakTimer <= 0) {
+              p.broken = true;
+              spawnParticles(p.x + p.w / 2, p.y + p.h / 2, '#78350f', 16);
+              // Respawn plank after 4 seconds so player never gets softlocked
+              setTimeout(() => {
+                p.broken = false;
+                p.triggered = false;
+                p.breakTimer = 0;
+              }, 4000);
+            }
+          }
+        });
+
+        // Pitfall check
+        if (player.y > currentLevel.height + 40) {
+          triggerGameOver('Upadek w Otchłań', 'Spadłeś w zalane szyby techniczne pod szpitalem.');
+          return;
+        }
+
+        // Hazards check
+        hazards.forEach(hz => {
+          hz.sparkTimer -= dt;
+          if (hz.type === 'puddle' && hz.sparkTimer <= 0) {
+            hz.sparkTimer = Math.random() * 0.45 + 0.15;
+            spawnParticles(hz.x + Math.random() * hz.w, hz.y, '#38bdf8', 3);
+          }
+
+          if (rectOverlap(player.x + 4, player.y + 4, player.w - 8, player.h - 4, hz.x, hz.y, hz.w, hz.h)) {
+            const kb = player.x < hz.x ? -220 : 220;
+            damagePlayer(25, kb);
+          }
+        });
+
+        // Enemies update & collision
+        enemies.forEach(en => {
+          en.phase += dt * 4;
+          if (en.stunTimer > 0) {
+            en.stunTimer = Math.max(0, en.stunTimer - dt);
+            return;
+          }
+
+          if (en.type === 'stalker') {
+            en.x += en.dir * en.speed * dt;
+            if (en.x <= en.minX) {
+              en.x = en.minX;
+              en.dir = 1;
+            } else if (en.x + en.w >= en.maxX) {
+              en.x = en.maxX - en.w;
+              en.dir = -1;
+            }
+          } else if (en.type === 'wraith') {
+            en.y = en.baseY + Math.sin(en.phase * (en.speed * 0.5)) * en.ampY;
+          }
+
+          if (rectOverlap(player.x + 4, player.y + 4, player.w - 8, player.h - 6, en.x + 4, en.y + 4, en.w - 8, en.h - 8)) {
+            const kb = player.x < en.x ? -260 : 260;
+            damagePlayer(34, kb);
+          }
+        });
+
+        // Collectibles update
+        items.forEach(it => {
+          if (it.collected) return;
+          it.bobPhase += dt * 3.5;
+          if (rectOverlap(player.x, player.y, player.w, player.h, it.x - 14, it.y - 14, 28, 28)) {
+            it.collected = true;
+            if (it.type === 'key') {
+              player.keys++;
+              totalScore += 200;
+              audio.playKeyPickup();
+              spawnParticles(it.x, it.y, '#fbbf24', 18);
+              if (player.keys >= 3) {
+                showNoteToast('Wszystkie 3 klucze zebrane!', 'Pancerne drzwi wyjściowe na końcu oddziału są teraz otwarte.');
+              } else {
+                showNoteToast(`Zdobyto klucz (${player.keys} / 3)`, 'Szukaj pozostałych kluczy, aby otworzyć wyjście.');
+              }
+            } else if (it.type === 'oil') {
+              player.lampOil = Math.min(100, player.lampOil + 45);
+              player.sanity = Math.min(100, player.sanity + 12);
+              totalScore += 80;
+              audio.playOilPickup();
+              spawnParticles(it.x, it.y, '#f59e0b', 14);
+            } else if (it.type === 'note') {
+              player.notesFound++;
+              player.sanity = Math.min(100, player.sanity + 15);
+              totalScore += 150;
+              audio.playNotePickup();
+              spawnParticles(it.x, it.y, '#2dd4bf', 15);
+              showNoteToast(it.title, it.text);
+            }
+            updateHUD();
+          }
+        });
+
+        // Exit door check
+        const door = currentLevel.exitDoor;
+        if (rectOverlap(player.x, player.y, player.w, player.h, door.x, door.y, door.w, door.h)) {
+          if (player.keys >= 3) {
+            triggerLevelComplete();
+            return;
+          } else if (noteToastTimer <= 0) {
+            showNoteToast('Drzwi zamknięte na 3 zamki', `Brakuje Ci jeszcze ${3 - player.keys} kluczy tego oddziału.`);
+          }
+        }
+
+        // Particles update
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= pt.decay * dt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        // Smooth camera tracking
+        const targetCamX = Math.max(0, Math.min(currentLevel.width - cw, player.x + player.w / 2 - cw * 0.42));
+        const targetCamY = Math.max(0, Math.min(currentLevel.height - ch, player.y + player.h / 2 - ch * 0.56));
+        camera.x += (targetCamX - camera.x) * Math.min(1, dt * 8);
+        camera.y += (targetCamY - camera.y) * Math.min(1, dt * 7);
+
+        updateHUD();
+      }
+
+      /* -------------------------------------------------------------------
+       * 8. RENDERING (GOTHIC HOSPITAL + DYNAMIC LAMP LIGHTING)
+       * ------------------------------------------------------------------- */
+      function render() {
+        ctx.save();
+
+        if (screenShake > 0) {
+          ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+        }
+
+        // 1. Asylum dark wall background
+        ctx.fillStyle = '#07090e';
+        ctx.fillRect(0, 0, cw, ch);
+
+        if (!currentLevel) {
+          ctx.restore();
+          return;
+        }
+
+        ctx.save();
+        ctx.translate(-Math.floor(camera.x), -Math.floor(camera.y));
+
+        // 2. Background tiled walls & barred gothic windows
+        drawHospitalBackground();
+
+        // 3. Exit Door
+        drawExitDoor();
+
+        // 4. Platforms
+        platforms.forEach(p => {
+          if (p.broken) return;
+          ctx.save();
+          if (p.type === 'fragile' && p.triggered) {
+            ctx.translate((Math.random() - 0.5) * 4, 0);
+          }
+
+          if (p.type === 'stone') {
+            ctx.fillStyle = '#151922';
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            // Cracked hospital tile top trim
+            ctx.fillStyle = '#262e3d';
+            ctx.fillRect(p.x, p.y, p.w, 8);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            ctx.lineWidth = 1;
+            for (let tx = p.x; tx < p.x + p.w; tx += 48) {
+              ctx.strokeRect(tx, p.y + 8, 48, 32);
+            }
+          } else if (p.type === 'catwalk') {
+            ctx.fillStyle = '#1e2430';
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(p.x, p.y, p.w, p.h);
+          } else if (p.type === 'fragile') {
+            ctx.fillStyle = '#451a03';
+            ctx.fillRect(p.x, p.y, p.w, p.h);
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(p.x, p.y, p.w, p.h);
+            // Cracks
+            ctx.beginPath();
+            ctx.moveTo(p.x + p.w * 0.35, p.y);
+            ctx.lineTo(p.x + p.w * 0.45, p.y + p.h);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        // 5. Hazards
+        hazards.forEach(hz => {
+          if (hz.type === 'bed') {
+            // Overturned rusty metal hospital bed frame
+            ctx.strokeStyle = '#64748b';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(hz.x + 2, hz.y + 4, hz.w - 4, hz.h - 4);
+            ctx.beginPath();
+            for (let bx = hz.x + 12; bx < hz.x + hz.w - 6; bx += 11) {
+              ctx.moveTo(bx, hz.y + 4);
+              ctx.lineTo(bx, hz.y + hz.h);
+            }
+            ctx.stroke();
+          } else if (hz.type === 'puddle') {
+            ctx.fillStyle = 'rgba(14, 116, 144, 0.55)';
+            ctx.beginPath();
+            ctx.roundRect(hz.x, hz.y + 4, hz.w, hz.h - 4, 6);
+            ctx.fill();
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          } else if (hz.type === 'spikes') {
+            ctx.fillStyle = '#991b1b';
+            for (let sx = hz.x; sx < hz.x + hz.w - 6; sx += 12) {
+              ctx.beginPath();
+              ctx.moveTo(sx, hz.y + hz.h);
+              ctx.lineTo(sx + 6, hz.y);
+              ctx.lineTo(sx + 12, hz.y + hz.h);
+              ctx.closePath();
+              ctx.fill();
+            }
+          }
+        });
+
+        // 6. Items (Keys, Lamp Oil, Patient Notes)
+        items.forEach(it => {
+          if (it.collected) return;
+          const by = it.y + Math.sin(it.bobPhase) * 4;
+          ctx.save();
+          ctx.translate(it.x, by);
+
+          if (it.type === 'key') {
+            ctx.shadowBlur = 14;
+            ctx.shadowColor = '#fbbf24';
+            ctx.strokeStyle = '#fbbf24';
+            ctx.fillStyle = '#f59e0b';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(-6, 0, 6, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillRect(0, -1.5, 14, 3);
+            ctx.fillRect(9, 1.5, 3, 5);
+            ctx.fillRect(13, 1.5, 3, 4);
+          } else if (it.type === 'oil') {
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = '#f59e0b';
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath();
+            ctx.roundRect(-8, -9, 16, 19, 4);
+            ctx.fill();
+            ctx.fillStyle = '#fef3c7';
+            ctx.fillRect(-4, -13, 8, 4);
+          } else if (it.type === 'note') {
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = '#2dd4bf';
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(-8, -10, 16, 20);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-5, -5); ctx.lineTo(5, -5);
+            ctx.moveTo(-5, 0); ctx.lineTo(5, 0);
+            ctx.moveTo(-5, 5); ctx.lineTo(2, 5);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        // 7. Shadow Demons & Ceiling Wraiths
+        enemies.forEach(en => {
+          drawDemon(en);
+        });
+
+        // 8. Patient Hero
+        drawPatientHero();
+
+        // 9. Particles & Dust
+        particles.forEach(pt => {
+          ctx.globalAlpha = Math.max(0, pt.life);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        dustMotes.forEach(m => {
+          ctx.fillStyle = 'rgba(203, 213, 225, 0.22)';
+          ctx.fillRect(m.x, m.y, m.r, m.r);
+        });
+
+        ctx.restore(); // End world space
+
+        // 10. Dynamic Darkness & Lamp Vignette Mask (Screen Space)
+        drawLightingOverlay();
+
+        ctx.restore();
+      }
+
+      function drawHospitalBackground() {
+        // Subtle lower wainscoting tile wall
+        ctx.fillStyle = '#0c1018';
+        ctx.fillRect(0, 420, currentLevel.width, currentLevel.height - 420);
+
+        ctx.fillStyle = '#161d2b';
+        ctx.fillRect(0, 416, currentLevel.width, 5);
+
+        // Barred windows & flickering overhead lights
+        bgWindows.forEach(w => {
+          // Window recess with faint moonlight
+          const winGrad = ctx.createLinearGradient(0, w.y, 0, w.y + w.h);
+          winGrad.addColorStop(0, '#162238');
+          winGrad.addColorStop(1, '#090d16');
+          ctx.fillStyle = winGrad;
+          ctx.fillRect(w.x, w.y, w.w, w.h);
+
+          // Iron bars
+          ctx.strokeStyle = '#05070a';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(w.x, w.y, w.w, w.h);
+          for (let bx = w.x + 16; bx < w.x + w.w; bx += 17) {
+            ctx.beginPath();
+            ctx.moveTo(bx, w.y);
+            ctx.lineTo(bx, w.y + w.h);
+            ctx.stroke();
+          }
+
+          // Flickering fluorescent tube above window
+          if (w.hasLamp) {
+            const on = Math.sin(performance.now() * 0.015 + w.flickerPhase) > -0.75;
+            ctx.fillStyle = on ? 'rgba(226, 232, 240, 0.65)' : 'rgba(71, 85, 105, 0.3)';
+            ctx.fillRect(w.x + 12, w.y - 42, 60, 5);
+            if (on) {
+              const cone = ctx.createRadialGradient(w.x + 42, w.y - 38, 4, w.x + 42, w.y + 40, 140);
+              cone.addColorStop(0, 'rgba(186, 230, 253, 0.14)');
+              cone.addColorStop(1, 'rgba(186, 230, 253, 0)');
+              ctx.fillStyle = cone;
+              ctx.beginPath();
+              ctx.arc(w.x + 42, w.y + 10, 140, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        });
+      }
+
+      function drawExitDoor() {
+        const d = currentLevel.exitDoor;
+        const unlocked = player.keys >= 3;
+
+        ctx.fillStyle = unlocked ? '#064e3b' : '#1e1b1e';
+        ctx.fillRect(d.x, d.y, d.w, d.h);
+
+        ctx.strokeStyle = unlocked ? '#10b981' : '#64748b';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(d.x, d.y, d.w, d.h);
+
+        // Reinforced bars on door
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y + 32); ctx.lineTo(d.x + d.w, d.y + 32);
+        ctx.moveTo(d.x, d.y + 64); ctx.lineTo(d.x + d.w, d.y + 64);
+        ctx.stroke();
+
+        // Exit sign above door
+        ctx.fillStyle = unlocked ? '#10b981' : '#dc2626';
+        ctx.fillRect(d.x + 7, d.y - 22, d.w - 14, 15);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(unlocked ? 'WYJŚCIE' : `${player.keys}/3`, d.x + d.w / 2, d.y - 11);
+      }
+
+      function drawDemon(en) {
+        const cx = en.x + en.w / 2;
+        const cy = en.y + en.h / 2;
+        const stunned = en.stunTimer > 0;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Smoky shadow aura
+        const aura = ctx.createRadialGradient(0, 0, 4, 0, 0, en.w * 0.95);
+        if (stunned) {
+          aura.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
+          aura.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        } else {
+          aura.addColorStop(0, 'rgba(9, 9, 14, 0.95)');
+          aura.addColorStop(0.65, 'rgba(30, 12, 24, 0.65)');
+          aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        }
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, en.w * 0.95, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wispy silhouette body
+        ctx.fillStyle = stunned ? 'rgba(148, 163, 184, 0.5)' : '#050508';
+        ctx.beginPath();
+        ctx.moveTo(-en.w * 0.42, en.h * 0.48);
+        ctx.quadraticCurveTo(-en.w * 0.5, -en.h * 0.2, 0, -en.h * 0.5);
+        ctx.quadraticCurveTo(en.w * 0.5, -en.h * 0.2, en.w * 0.42, en.h * 0.48);
+        ctx.closePath();
+        ctx.fill();
+
+        // Glowing demon eyes (dimmed & cyan when stunned)
+        ctx.fillStyle = stunned ? '#38bdf8' : '#ef4444';
+        ctx.shadowBlur = stunned ? 6 : 12;
+        ctx.shadowColor = stunned ? '#38bdf8' : '#ef4444';
+        const eyeOffset = en.dir * 4;
+        ctx.beginPath();
+        ctx.arc(-5 + eyeOffset, -en.h * 0.18, 2.6, 0, Math.PI * 2);
+        ctx.arc(5 + eyeOffset, -en.h * 0.18, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawPatientHero() {
+        const blinkSkip = player.invulnTimer > 0 && Math.floor(player.invulnTimer * 16) % 2 === 0;
+        if (blinkSkip) return;
+
+        const cx = player.x + player.w / 2;
+        const footY = player.y + player.h;
+        const stride = Math.sin(player.animTime) * 6;
+
+        ctx.save();
+        ctx.translate(cx, footY);
+
+        // Legs (patient trousers)
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-4, -18);
+        ctx.lineTo(-5 + stride, -2);
+        ctx.moveTo(4, -18);
+        ctx.lineTo(5 - stride, -2);
+        ctx.stroke();
+
+        // Hospital gown torso
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.roundRect(-10, -37, 20, 22, 4);
+        ctx.fill();
+
+        // Head
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(0, -43, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Arm holding oil lamp forward
+        const lampX = player.facing * 14;
+        const lampY = -27 + Math.cos(player.animTime) * 1.5;
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(player.facing * 4, -33);
+        ctx.lineTo(lampX, lampY);
+        ctx.stroke();
+
+        // Oil Lamp Lantern
+        ctx.fillStyle = '#f59e0b';
+        ctx.shadowBlur = 16;
+        ctx.shadowColor = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(lampX, lampY + 3, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawLightingOverlay() {
+        // Screen coordinates of the player's lantern
+        const lampScreenX = (player.x + player.w / 2 + player.facing * 12) - camera.x;
+        const lampScreenY = (player.y + player.h * 0.45) - camera.y;
+
+        // Radius shrinks when lamp oil runs low, expands dramatically on Flash!
+        let baseRadius = 145 + (player.lampOil / 100) * 145;
+        if (player.flashTimer > 0) {
+          baseRadius += 290 * (player.flashTimer / 0.45);
+        }
+        const radius = baseRadius * lampFlicker;
+
+        const darkGrad = ctx.createRadialGradient(
+          lampScreenX, lampScreenY, radius * 0.18,
+          lampScreenX, lampScreenY, radius
+        );
+        darkGrad.addColorStop(0, player.flashTimer > 0 ? 'rgba(254, 243, 199, 0.22)' : 'rgba(245, 158, 11, 0.06)');
+        darkGrad.addColorStop(0.55, 'rgba(4, 6, 12, 0.45)');
+        darkGrad.addColorStop(1, 'rgba(2, 3, 7, 0.94)');
+
+        ctx.fillStyle = darkGrad;
+        ctx.fillRect(0, 0, cw, ch);
+      }
+
+      /* -------------------------------------------------------------------
+       * 9. HUD & CONTROLS BINDING
+       * ------------------------------------------------------------------- */
+      function updateHUD() {
+        const sPct = Math.ceil(player.sanity);
+        const lPct = Math.ceil(player.lampOil);
+        document.getElementById('txt-sanity').textContent = `${sPct}%`;
+        document.getElementById('bar-sanity').style.width = `${sPct}%`;
+
+        document.getElementById('txt-lamp').textContent = `${lPct}%`;
+        document.getElementById('bar-lamp').style.width = `${lPct}%`;
+
+        document.getElementById('hud-keys').textContent = `${player.keys} / 3`;
+        document.getElementById('hud-level').textContent = `${currentLevel ? currentLevel.roman : 'I'} / III`;
+        document.getElementById('hud-score').textContent = totalScore.toLocaleString('pl-PL');
+      }
+
+      function updateSoundIcon() {
+        document.getElementById('ico-sound-on').style.display = saveData.muted ? 'none' : 'block';
+        document.getElementById('ico-sound-off').style.display = saveData.muted ? 'block' : 'none';
+      }
+
+      let gpCooldown = 0;
+      function pollGamepad(dt) {
+        if (gpCooldown > 0) gpCooldown -= dt;
+        const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+        const gp = pads[0];
+        if (!gp || state !== 'PLAYING') return;
+
+        const ax = gp.axes[0] || 0;
+        input.left = ax < -0.35 || (gp.buttons[14] && gp.buttons[14].pressed);
+        input.right = ax > 0.35 || (gp.buttons[15] && gp.buttons[15].pressed);
+
+        if (gpCooldown <= 0) {
+          if (gp.buttons[0] && gp.buttons[0].pressed) {
+            triggerJump();
+            gpCooldown = 0.22;
+          } else if ((gp.buttons[1] && gp.buttons[1].pressed) || (gp.buttons[2] && gp.buttons[2].pressed)) {
+            triggerLampFlash();
+            gpCooldown = 0.3;
+          }
+        }
+      }
+
+      function bindEvents() {
+        document.getElementById('btn-start').addEventListener('click', startNewGame);
+        document.getElementById('btn-retry').addEventListener('click', startNewGame);
+        document.getElementById('btn-restart-pause').addEventListener('click', startNewGame);
+
+        document.getElementById('btn-next-level').addEventListener('click', () => {
+          hideAllOverlays();
+          initLevel(levelIndex + 1);
+          state = 'PLAYING';
+          showNoteToast(LEVELS[levelIndex].name, LEVELS[levelIndex].intro);
+        });
+
+        document.getElementById('btn-pause').addEventListener('click', () => {
+          if (state === 'PLAYING') {
+            state = 'PAUSED';
+            document.getElementById('screen-pause').classList.remove('hidden');
+          } else if (state === 'PAUSED') {
+            state = 'PLAYING';
+            document.getElementById('screen-pause').classList.add('hidden');
+          }
+        });
+
+        document.getElementById('btn-resume').addEventListener('click', () => {
+          document.getElementById('screen-pause').classList.add('hidden');
+          state = 'PLAYING';
+        });
+
+        document.getElementById('btn-sound').addEventListener('click', () => {
+          saveData.muted = !saveData.muted;
+          audio.setMuted(saveData.muted);
+          persistSave();
+          updateSoundIcon();
+        });
+
+        // Touch controls
+        const bindHold = (btnId, key) => {
+          const el = document.getElementById(btnId);
+          el.addEventListener('pointerdown', e => {
+            e.preventDefault();
+            input[key] = true;
+            el.classList.add('active');
+          });
+          const release = () => {
+            input[key] = false;
+            el.classList.remove('active');
+          };
+          el.addEventListener('pointerup', release);
+          el.addEventListener('pointercancel', release);
+          el.addEventListener('pointerleave', release);
+        };
+
+        bindHold('btn-left', 'left');
+        bindHold('btn-right', 'right');
+
+        document.getElementById('btn-jump').addEventListener('pointerdown', e => {
+          e.preventDefault();
+          triggerJump();
+        });
+
+        document.getElementById('btn-flash').addEventListener('pointerdown', e => {
+          e.preventDefault();
+          triggerLampFlash();
+        });
+
+        // Keyboard controls
+        window.addEventListener('keydown', e => {
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
+          if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
+          if (!e.repeat) {
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+              if (state === 'PLAYING') {
+                e.preventDefault();
+                triggerJump();
+              }
+            } else if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+              triggerLampFlash();
+            } else if (e.code === 'Escape' || e.code === 'KeyP') {
+              if (state === 'PLAYING' || state === 'PAUSED') {
+                document.getElementById('btn-pause').click();
+              }
+            }
+          }
+        });
+
+        window.addEventListener('keyup', e => {
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
+          if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+      }
+
+      /* -------------------------------------------------------------------
+       * 10. MAIN LOOP
+       * ------------------------------------------------------------------- */
+      function loop(ts) {
+        if (!lastTimestamp) lastTimestamp = ts;
+        const dt = Math.min(0.05, (ts - lastTimestamp) / 1000);
+        lastTimestamp = ts;
+
+        pollGamepad(dt);
+        update(dt);
+        render();
+
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        loadSave();
+        resizeCanvas();
+        initLevel(0);
+        bindEvents();
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js');
+    });
+  }
+</script>
+
+</html>
+```
