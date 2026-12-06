@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Oddział 13: Dar Jasnowidza</title>
+  <title>Oddział 13: Scary Xanaxar Movie</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#090a0f">
   <style>
@@ -84,29 +84,40 @@
       z-index: 20;
     }
     #overlay h1 {
-      font-size: 30px;
+      font-size: 28px;
       color: #ef4444;
-      letter-spacing: 2px;
+      letter-spacing: 1.5px;
       text-transform: uppercase;
       margin-bottom: 12px;
-      text-shadow: 0 0 22px rgba(239, 68, 68, 0.6);
+      text-shadow: 0 0 22px rgba(239, 68, 68, 0.65);
     }
     #overlay p.story {
-      max-width: 600px;
+      max-width: 620px;
       color: #e2e8f0;
       line-height: 1.5;
       margin-bottom: 18px;
-      font-size: 15px;
+      font-size: 14.5px;
+    }
+    .meme-tag {
+      display: inline-block;
+      background: rgba(250, 204, 21, 0.14);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fde047;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
     }
     .controls-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(140px, 240px));
+      grid-template-columns: repeat(2, minmax(140px, 250px));
       gap: 10px;
       margin-bottom: 22px;
       text-align: left;
     }
     .ctrl-card {
-      background: rgba(30, 41, 59, 0.6);
+      background: rgba(30, 41, 59, 0.65);
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 8px;
       padding: 10px 12px;
@@ -175,29 +186,30 @@
   </div>
 
   <div id="overlay">
-    <h1 id="ov-title">Oddział 13: Dar Jasnowidza</h1>
+    <div class="meme-tag">🎬 SCARY MOVIE EDITION • SZEPTY W TLE</div>
+    <h1 id="ov-title">Oddział 13: Mag Xanaxar Kontratakuje</h1>
     <p class="story" id="ov-desc">
-      Budzisz się jako <strong>Jasnowidz</strong> w opuszczonym szpitalu psychiatrycznym opanowanym przez <strong>rogatych diabłów</strong> oraz <strong>ludzi w białych kitlach</strong>, którzy chcą Cię zabić wielkimi strzykawkami! Na szczęście znalazłeś potężną <strong>Magiczną Miotłę</strong>. Rozgrom wrogów i pokonaj <strong>Maga Xanaxara</strong>, zanim odbierze Ci dar!
+      <strong>Mag Xanaxar</strong> uwięził Cię w opuszczonym szpitalu psychiatrycznym opanowanym przez <strong>rogatych diabłów z wielkimi strzykawkami w białych kitlach</strong>! *„Ważne, że mam w ręku Magiczną Miotłę i nie kliknąłem Akceptuj na dziwnym regulaminie”*. Zgarnij klucze, nie daj się zaszczepić na amen i wyślij Xanaxara na urlop!
     </p>
     <div class="controls-grid" id="ctrl-grid">
       <div class="ctrl-card">
         <strong>🏃 Bieg i Skok x2</strong>
-        A / D + Spacja / W
+        A / D + Spacja / W (ucieczka w stylu „nie idź do tej piwnicy!”)
       </div>
       <div class="ctrl-card">
         <strong>🧹 Magiczna Miotła (F / Klik)</strong>
-        Zmiata diabły, białe kitle i strzykawki!
+        Zmiata diabły w kitlach i strzykawki jak okruchy po chipsach!
       </div>
       <div class="ctrl-card">
         <strong>👁️ Dar Jasnowidza (E)</strong>
-        Odsłania ukryte mosty i duchy.
+        Włącza „trzecie oko” — widać mosty i duchy (bez tego spadasz jak w kreskówce).
       </div>
       <div class="ctrl-card">
-        <strong>💉 Unikaj Strzykawek</strong>
-        Białe kitle polują z zastrzykami!
+        <strong>💉 Strzykawki &amp; Xanaxar</strong>
+        Białe kitle celują z wielką igłą — miotła w ruch albo skok!
       </div>
     </div>
-    <button id="start-btn">Chwyć Miotłę i Walcz</button>
+    <button id="start-btn">Wchodzę na własne ryzyko</button>
   </div>
 
   <canvas id="game" width="960" height="540"></canvas>
@@ -308,11 +320,21 @@
       const canvas = document.getElementById('game');
       const ctx = canvas.getContext('2d');
 
+      const memeQuips = [
+        '„Kto znowu otworzył drzwi do Oddziału 13?!”',
+        '„Wielka strzykawka — klasyk z taniego horroru”',
+        '„Mag Xanaxar mówi: weź se głęboki wdech… albo i nie”',
+        '„Zamiatamy patologię magiczną miotłą!”',
+        '„Włącz E, zanim wejdziesz w powietrze jak Wile E. Coyote”'
+      ];
+
       const keys = {};
       let running = false;
       let currentLevel = 0;
       let cameraX = 0;
       let poisonTimer = 0;
+      let activeMemeBanner = '';
+      let memeBannerTimer = 0;
 
       const player = {
         x: 80, y: 360, w: 30, h: 48,
@@ -330,7 +352,6 @@
           width: 2500,
           platforms: [
             { x: 0, y: 470, w: 820, h: 70 },
-            // Przepaść z ukrytym mostem Jasnowidza
             { x: 840, y: 470, w: 220, h: 16, hidden: true },
             { x: 1080, y: 470, w: 1420, h: 70 },
             { x: 260, y: 370, w: 160, h: 18 },
@@ -400,7 +421,6 @@
             { type: 'devil', x: 620, y: 420, w: 34, h: 50, minX: 420, maxX: 880, vx: 2.8, hp: 2, maxHp: 2, hitFlash: 0 },
             { type: 'orderly', x: 1520, y: 420, w: 32, h: 50, minX: 1300, maxX: 1850, vx: 1.9, hp: 2, maxHp: 2, throwTimer: 65, hitFlash: 0 },
             { type: 'ghost', x: 1960, y: 290, w: 34, h: 46, minX: 1800, maxX: 2150, vx: 2.2, hp: 1, maxHp: 1, hidden: true, hitFlash: 0 },
-            // FINAŁOWY BOSS: MAG XANAXAR
             { type: 'xanaxar', x: 2680, y: 396, w: 44, h: 74, minX: 2250, maxX: 2920, vx: 2.0, hp: 8, maxHp: 8, throwTimer: 55, hitFlash: 0 }
           ],
           doorX: 2980
@@ -409,6 +429,11 @@
 
       let state = null;
       let projectiles = [];
+
+      function showMeme(text) {
+        activeMemeBanner = text;
+        memeBannerTimer = 150;
+      }
 
       function loadLevel(idx) {
         currentLevel = idx;
@@ -424,6 +449,7 @@
         player.visionTimer = 0;
         poisonTimer = 0;
         cameraX = 0;
+        showMeme(memeQuips[idx % memeQuips.length]);
         updateHUD();
       }
 
@@ -434,7 +460,6 @@
         document.getElementById('lvl-txt').textContent = `${currentLevel + 1}`;
       }
 
-      // ZAMACH MAGICZNĄ MIOTŁĄ (F lub Kliknięcie)
       function swingBroom() {
         if (!running || player.broomCooldown > 0) return;
         player.broomTimer = 14;
@@ -449,7 +474,6 @@
           h: player.h + 16
         };
 
-        // Zmiatanie lecących strzykawek i tabletek
         projectiles.forEach(pr => {
           if (rectsOverlap(hitBox, { x: pr.x - 10, y: pr.y - 6, w: 20, h: 12 })) {
             pr.life = 0;
@@ -457,10 +481,9 @@
           }
         });
 
-        // Uderzenie we wrogów (diabły, białe kitle, duchy, Mag Xanaxar)
         state.enemies.forEach(en => {
           if (en.hp <= 0) return;
-          if (en.hidden && !player.visionActive) return; // Duchy wrażliwe po odkryciu Darem Jasnowidza
+          if (en.hidden && !player.visionActive) return;
           if (rectsOverlap(hitBox, en)) {
             en.hp -= 1;
             en.hitFlash = 10;
@@ -471,11 +494,11 @@
         state.enemies = state.enemies.filter(en => en.hp > 0);
       }
 
-      // DAR JASNOWIDZA (E)
       function activateVision() {
         if (!running || player.visionEnergy < 20 || player.visionActive) return;
         player.visionActive = true;
-        player.visionTimer = 260; // ok. 4.3 sekundy wizji
+        player.visionTimer = 260;
+        showMeme('👁️ Włączono „Trzecie Oko” — nagle wszystko widać!');
         audio.playTone(620, 'sine', 0.3, 0.14);
       }
 
@@ -543,16 +566,18 @@
         player.invuln = 55;
         if (isPoison) {
           poisonTimer = 180;
+          showMeme('💉 Auć! Zastrzyk z wątpliwym składem!');
           audio.playTone(130, 'sawtooth', 0.3, 0.16);
         } else {
+          showMeme('😈 Diabeł w białym kitlu próbował zrobić „kontrolę”!');
           audio.playTone(105, 'square', 0.22, 0.16);
         }
         if (player.hp <= 0) {
           running = false;
           showOverlay(
-            'Straciłeś Dar Jasnowidza!',
-            'Rogate diabły, strzykawki białych kitli lub Mag Xanaxar Cię pokonały. Chwyć ponownie Magiczną Miotłę!',
-            'Walcz ponownie',
+            'Zastrzyk Zaliczenia Oddziału!',
+            'Białe kitle, rogate diabły albo sam Mag Xanaxar dopadli Cię na korytarzu. Wstajesz z podłogi — miotła nadal w dłoni!',
+            'Wracam do akcji',
             () => {
               player.hp = 100;
               loadLevel(currentLevel);
@@ -568,12 +593,12 @@
         if (player.broomTimer > 0) player.broomTimer--;
         if (player.broomCooldown > 0) player.broomCooldown--;
         if (player.invuln > 0) player.invuln--;
+        if (memeBannerTimer > 0) memeBannerTimer--;
         if (poisonTimer > 0) {
           poisonTimer--;
           player.hp -= 0.025;
         }
 
-        // Dar Jasnowidza - zużycie i regeneracja energii wizji
         if (player.visionActive) {
           player.visionTimer--;
           player.visionEnergy = Math.max(0, player.visionEnergy - 0.38);
@@ -599,7 +624,6 @@
         player.x += player.vx;
         player.y += player.vy;
 
-        // Upadek w przepaść
         if (player.y > canvas.height + 40) {
           damagePlayer(100, false);
           return;
@@ -609,7 +633,7 @@
         player.grounded = false;
 
         for (const p of state.platforms) {
-          if (p.hidden && !player.visionActive) continue; // Ukryty most działa tylko z Darem Jasnowidza
+          if (p.hidden && !player.visionActive) continue;
           if (
             player.vy >= 0 &&
             player.x + player.w > p.x &&
@@ -624,7 +648,6 @@
           }
         }
 
-        // Klucze
         state.keyItems.forEach(k => {
           if (!k.taken && rectsOverlap(player, { x: k.x, y: k.y, w: 22, h: 22 })) {
             k.taken = true;
@@ -634,7 +657,6 @@
           }
         });
 
-        // Przeciwnicy: Rogate Diabły, Białe Kitle, Duchy i Mag Xanaxar
         let closestDist = 9999;
         state.enemies.forEach(en => {
           if (en.hitFlash > 0) en.hitFlash--;
@@ -644,7 +666,6 @@
           en.x += en.vx;
           if (en.x < en.minX || en.x > en.maxX) en.vx *= -1;
 
-          // Białe Kitle rzucają wielkimi strzykawkami
           if (en.type === 'orderly' && dist < 460) {
             en.throwTimer--;
             if (en.throwTimer <= 0) {
@@ -662,7 +683,6 @@
             }
           }
 
-          // Mag Xanaxar ciska zatrutymi pociskami
           if (en.type === 'xanaxar' && dist < 540) {
             en.throwTimer--;
             if (en.throwTimer <= 0) {
@@ -685,7 +705,6 @@
           }
         });
 
-        // Aktualizacja strzykawek i pocisków
         projectiles.forEach(pr => {
           if (pr.kind === 'pill') pr.vy += 0.25;
           pr.x += pr.vx;
@@ -704,21 +723,18 @@
 
         audio.updateDanger(1 - closestDist / 520);
 
-        // Wyjście / Pokonanie Maga Xanaxara na 3. poziomie
         const bossAlive = state.enemies.some(e => e.type === 'xanaxar');
         if (player.keysCollected >= 3 && Math.abs(player.x - state.doorX) < 40) {
-          if (currentLevel === 2 && bossAlive) {
-            // Na 3 poziomie trzeba najpierw pokonać Maga Xanaxara
-          } else {
+          if (!(currentLevel === 2 && bossAlive)) {
             audio.playTone(640, 'sine', 0.35, 0.16);
             if (currentLevel + 1 < levels.length) {
               loadLevel(currentLevel + 1);
             } else {
               running = false;
               showOverlay(
-                'Mag Xanaxar Pokonany!',
-                'Rozgromiłeś rogate diabły, białe kitle i samego Maga Xanaxara. Ocaliłeś swój Dar Jasnowidza i uciekłeś ze szpitala!',
-                'Zagraj ponownie',
+                'Mag Xanaxar Zamiatany!',
+                'Zmiótłeś diabły w kitlach, ominąłeś wielkie strzykawki i wysłałeś Maga Xanaxara na przymusowy odpoczynek. Scena należy do Ciebie!',
+                'Gram jeszcze raz',
                 () => {
                   player.hp = 100;
                   loadLevel(0);
@@ -736,14 +752,12 @@
       function draw() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // Tło szpitala (zmienia odcień przy aktywnym Darze Jasnowidza)
         ctx.fillStyle = player.visionActive ? '#0c1528' : '#0b0d14';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         ctx.save();
         ctx.translate(-cameraX, 0);
 
-        // Okna z kratami
         for (let wx = 180; wx < state.width; wx += 420) {
           ctx.fillStyle = player.visionActive ? '#172554' : '#131826';
           ctx.fillRect(wx, 110, 90, 120);
@@ -757,7 +771,6 @@
           }
         }
 
-        // Platformy i ukryte mosty Jasnowidza
         state.platforms.forEach(p => {
           if (p.hidden && !player.visionActive) return;
           if (p.hidden) {
@@ -773,7 +786,6 @@
           }
         });
 
-        // Drzwi wyjściowe
         const bossAlive = state.enemies.some(e => e.type === 'xanaxar');
         const doorOpen = player.keysCollected >= 3 && !(currentLevel === 2 && bossAlive);
         ctx.fillStyle = doorOpen ? '#16a34a' : '#7f1d1d';
@@ -781,7 +793,6 @@
         ctx.strokeStyle = '#94a3b8';
         ctx.strokeRect(state.doorX, 390, 44, 80);
 
-        // Klucze
         state.keyItems.forEach(k => {
           if (k.taken) return;
           ctx.fillStyle = '#facc15';
@@ -790,17 +801,14 @@
           ctx.fill();
         });
 
-        // Przeciwnicy
         state.enemies.forEach(en => {
           if (en.hidden && !player.visionActive) return;
           ctx.save();
           if (en.hitFlash > 0) ctx.filter = 'brightness(2.5)';
 
           if (en.type === 'devil') {
-            // Rogaty diabeł
             ctx.fillStyle = '#991b1b';
             ctx.fillRect(en.x, en.y + 8, en.w, en.h - 8);
-            // Rogi
             ctx.fillStyle = '#fef08a';
             ctx.beginPath();
             ctx.moveTo(en.x + 4, en.y + 8);
@@ -810,24 +818,20 @@
             ctx.lineTo(en.x + 26, en.y - 4);
             ctx.lineTo(en.x + 30, en.y + 8);
             ctx.fill();
-            // Oczy
             ctx.fillStyle = '#fde047';
             ctx.fillRect(en.x + 8, en.y + 16, 5, 4);
             ctx.fillRect(en.x + 21, en.y + 16, 5, 4);
           } else if (en.type === 'orderly') {
-            // Człowiek w białym kitlu z wielką strzykawką
             ctx.fillStyle = '#f8fafc';
             ctx.fillRect(en.x, en.y, en.w, en.h);
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(en.x + 7, en.y + 10, 5, 4);
             ctx.fillRect(en.x + 20, en.y + 10, 5, 4);
-            // Wielka strzykawka w dłoni
             ctx.fillStyle = '#22c55e';
             ctx.fillRect(en.x - 10, en.y + 22, 24, 6);
             ctx.fillStyle = '#94a3b8';
             ctx.fillRect(en.x - 18, en.y + 24, 8, 2);
           } else if (en.type === 'ghost') {
-            // Duch widoczny w wizji Jasnowidza
             ctx.fillStyle = 'rgba(125, 211, 252, 0.65)';
             ctx.beginPath();
             ctx.arc(en.x + 17, en.y + 18, 16, Math.PI, 0);
@@ -836,7 +840,6 @@
             ctx.closePath();
             ctx.fill();
           } else if (en.type === 'xanaxar') {
-            // Boss: Mag Xanaxar
             const floatY = en.y + Math.sin(Date.now() * 0.008) * 6;
             ctx.fillStyle = '#581c87';
             ctx.beginPath();
@@ -850,7 +853,6 @@
             ctx.fillRect(en.x + 13, floatY + 20, 6, 5);
             ctx.fillRect(en.x + 25, floatY + 20, 6, 5);
 
-            // Pasek HP Bossa nad głową
             ctx.fillStyle = '#1e293b';
             ctx.fillRect(en.x - 8, floatY - 14, 60, 6);
             ctx.fillStyle = '#c084fc';
@@ -859,7 +861,6 @@
           ctx.restore();
         });
 
-        // Lecące strzykawki i pociski
         projectiles.forEach(pr => {
           if (pr.kind === 'syringe') {
             ctx.fillStyle = '#4ade80';
@@ -874,17 +875,13 @@
           }
         });
 
-        // Jasnowidz + Magiczna Miotła
         ctx.save();
         if (player.invuln > 0 && Math.floor(player.invuln / 4) % 2 === 0) ctx.globalAlpha = 0.4;
-        // Peleryna Jasnowidza
         ctx.fillStyle = '#312e81';
         ctx.fillRect(player.x, player.y, player.w, player.h);
-        // Świecące oczy Jasnowidza
         ctx.fillStyle = player.visionActive ? '#38bdf8' : '#fde047';
         ctx.fillRect(player.facing === 1 ? player.x + 17 : player.x + 5, player.y + 10, 7, 5);
 
-        // Magiczna Miotła w dłoni + efekt zamachu
         const broomX = player.facing === 1 ? player.x + player.w - 2 : player.x - 26;
         ctx.fillStyle = '#92400e';
         ctx.fillRect(broomX, player.y + 24, 28, 4);
@@ -903,7 +900,18 @@
 
         ctx.restore();
 
-        // Lekka winieta i poświata Daru Jasnowidza
+        // Memiczny pasek komentarza w trakcie gry
+        if (memeBannerTimer > 0 && activeMemeBanner) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+          ctx.fillRect(canvas.width / 2 - 260, 56, 520, 30);
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.5)';
+          ctx.strokeRect(canvas.width / 2 - 260, 56, 520, 30);
+          ctx.fillStyle = '#fde047';
+          ctx.font = 'bold 13px "Segoe UI", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(activeMemeBanner, canvas.width / 2, 75);
+        }
+
         if (player.visionActive) {
           ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
           ctx.lineWidth = 8;
